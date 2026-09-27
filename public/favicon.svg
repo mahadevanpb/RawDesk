@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Hard neo-brutalist shadow -->
+  <rect x="18" y="18" width="70" height="70" fill="#000000" rx="3" />
+  
+  <!-- Outer yellow tactile plate -->
+  <rect x="12" y="12" width="70" height="70" fill="#ffe600" stroke="#000000" stroke-width="4.5" rx="3" />
+  
+  <!-- Inset hairline detail line -->
+  <rect x="16" y="16" width="62" height="62" fill="none" stroke="#000000" stroke-width="1" stroke-dasharray="3 3" opacity="0.4" />
+  
+  <!-- Heavy Industrial Monogram "R" -->
+  <path d="M28 26 H48 C57 26 62 31 62 38 C62 45 56 49 48 49 H39 V74 H28 V26 Z M39 36 V41 H47 C50 41 52 39 52 38.5 C52 37.5 50 36 47 36 H39 Z" fill="#000000" />
+  
+  <!-- High-voltage kinetic lightning bolt in Radical Coral with black border -->
+  <polygon points="46,47 64,47 52,61 68,61 44,78 50,65 38,65" fill="#ff5252" stroke="#000000" stroke-width="2.5" stroke-linejoin="miter" />
+</svg>
