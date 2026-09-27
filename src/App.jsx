@@ -92,7 +92,7 @@ export function App() {
             </svg>
           </div>
           <span className="font-mono font-black text-xs tracking-widest uppercase">
-            RAWDESK // INDUSTRIAL DESKTOP OS V2.0
+            RAWDESK // INDUSTRIAL DASHBOARD V2.0
           </span>
           <span className="hidden md:inline-block font-mono text-[10px] text-white/50 tracking-wider">
             [SYS_BUILD // WIN64_STANDALONE]

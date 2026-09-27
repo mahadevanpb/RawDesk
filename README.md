@@ -9,7 +9,7 @@
   ╚═╝  ╚═╝╚═╝  ╚═╝ ╚══╝╚══╝ ╚═════╝ ╚══════╝╚══════╝╚═╝  ╚═╝
 ```
 
-### `INDUSTRIAL DESKTOP OS // PERSONAL COMMAND STATION`
+### `INDUSTRIAL DASHBOARD // PERSONAL COMMAND STATION`
 
 [![Version](https://img.shields.io/badge/VERSION-2.0.0-black?style=for-the-badge&logoColor=black&labelColor=ffe600)](https://github.com/)
 [![React](https://img.shields.io/badge/REACT-19.2-black?style=for-the-badge&logo=react&logoColor=61DAFB&labelColor=0f0e17)](https://react.dev)
