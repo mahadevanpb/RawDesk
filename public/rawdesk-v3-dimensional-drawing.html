@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrial Command Station V3 · Dimensional Drawing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&display=swap">
+<style>
+/* Layout: Apple-style dimensional drawing sheet, black on white, single light theme by design. */
+:root {
+  --paper: #ececec;
+  --sheet: #ffffff;
+  --ink: #111111;
+  --ink2: #444444;
+  --ink3: #7a7a7a;
+  --fill: #f3f3f3;
+  --fill2: #e6e6e6;
+  --fill3: #cccccc;
+  --f: 'Arimo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+body { background: var(--paper); color: var(--ink); font-family: var(--f); margin: 0; }
+.wrap { max-width: 1760px; margin: 0 auto; padding: 24px 24px 40px; }
+.scroll { overflow-x: auto; background: var(--sheet); box-shadow: 0 1px 4px rgba(0,0,0,0.14); border-radius: 4px; }
+svg { display: block; width: 100%; min-width: 1200px; height: auto; }
+
+/* Title block styling */
+.tb {
+  background: var(--sheet);
+  border: 1.2px solid var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 1fr 1fr;
+  margin-bottom: 24px;
+}
+.tb > div {
+  border-right: 0.8px solid var(--ink);
+  border-bottom: 0.8px solid var(--ink);
+  padding: 10px 14px;
+  min-width: 0;
+}
+.tb > div:nth-child(4), .tb > div:nth-child(7) { border-right: 0; }
+.tb .big {
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tb h1 {
+  font-size: clamp(26px, 3.5vw, 38px);
+  line-height: 1;
+  margin: 4px 0 0;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lbl {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 9.5px;
+  color: var(--ink2);
+  font-weight: 600;
+}
+.tb .v {
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.tb .big .v {
+  font-size: 11.5px;
+  color: var(--ink2);
+  line-height: 1.5;
+  text-transform: none;
+}
+.tb .notes {
+  grid-column: 1 / -1;
+  border-right: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 6px 28px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  line-height: 1.85;
+}
+.tb .notes ol { margin: 4px 0 0; padding-left: 20px; }
+.tb .nh { font-weight: 700; font-size: 13px; letter-spacing: 0.06em; }
+.tb .nh span { font-weight: 400; font-size: 11.5px; margin-left: 6px; }
+.tb .figs {
+  grid-column: 1 / -1;
+  border-right: 0;
+  border-bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px 18px;
+}
+.tb .figs > div {
+  border-left: 0.8px solid var(--ink);
+  padding-left: 14px;
+}
+.tb .figs > div:first-child { border-left: 0; padding-left: 0; }
+.tb .figs .v { font-size: 17px; letter-spacing: 0.06em; margin-top: 4px; }
+
+.sheetwrap { margin-bottom: 28px; }
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink2);
+  padding: 10px 4px 0;
+}
+.foot b { font-weight: 700; color: var(--ink); }
+
+/* SVG Class Styles */
+.border { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.obj { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.well { fill: var(--fill); stroke: var(--ink); stroke-width: 1.1; }
+.slot { fill: none; stroke: var(--ink2); stroke-width: 0.8; stroke-dasharray: 4 3; }
+.hug { fill: var(--fill2); stroke: var(--ink); stroke-width: 1; }
+.accent-well { fill: var(--fill3); stroke: var(--ink); stroke-width: 1.2; }
+.thin { fill: none; stroke: var(--ink); stroke-width: 0.8; }
+.ph { fill: none; stroke: var(--ink3); stroke-width: 0.8; stroke-dasharray: 12 3 3 3; }
+.cl { fill: none; stroke: var(--ink3); stroke-width: 0.7; stroke-dasharray: 16 3 2 3; }
+.dl { stroke: var(--ink); stroke-width: 0.7; fill: none; }
+.ext { stroke: var(--ink); stroke-width: 0.55; fill: none; }
+.arrow { fill: var(--ink); }
+.hl { stroke: var(--ink2); stroke-width: 0.7; }
+.hs { stroke: var(--ink); stroke-width: 0.8; }
+.env { fill: none; stroke: var(--ink); stroke-width: 0.8; stroke-dasharray: 10 3 2 3; }
+.dt { font: 400 11px var(--f); fill: var(--ink); paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
+.dts { font: 400 9.5px var(--f); fill: var(--ink2); letter-spacing: 0.06em; text-transform: uppercase; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
+.sl { font: 400 8px var(--f); fill: var(--ink2); letter-spacing: 0.07em; text-transform: uppercase; }
+.nt { font: 400 11.5px var(--f); fill: var(--ink); letter-spacing: 0.06em; text-transform: uppercase; }
+.nth { font: 700 13px var(--f); fill: var(--ink); letter-spacing: 0.06em; }
+.vt { font: 400 12px var(--f); fill: var(--ink); letter-spacing: 0.1em; text-transform: uppercase; }
+.nb { fill: var(--sheet); stroke: var(--ink); stroke-width: 0.9; }
+.nbt { font: 400 9.5px var(--f); fill: var(--ink); }
+.lead { stroke: var(--ink); stroke-width: 0.7; fill: none; }
+.dot { fill: var(--ink); }
+.th { font: 400 10.5px var(--f); fill: var(--ink); letter-spacing: 0.05em; text-transform: uppercase; }
+.tc { font: 400 10.5px var(--f); fill: var(--ink); }
+.tbk { font: 400 7px var(--f); fill: var(--ink2); letter-spacing: 0.04em; text-transform: uppercase; }
+.tbt { font: 700 14px var(--f); fill: var(--ink); }
+.tbv { font: 400 16px var(--f); fill: var(--ink); letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="tb">
+    <div class="big">
+      <div>
+        <div class="lbl">UI COMPONENT ARCHITECTURE · DIMENSIONAL DRAWING</div>
+        <h1>COMMAND STATION V3</h1>
+      </div>
+      <div class="v">Architecture only: tactile bento grid matrix, brutalist chassis shell, skeuomorphic wells, hard drop shadows, and slot layout. Content, copy, and color palettes are out of scope.</div>
+    </div>
+    <div><div class="lbl">Dwg no.</div><div class="v">UI-DASH-003</div></div>
+    <div><div class="lbl">Rev</div><div class="v">C · 2026-11-06</div></div>
+    <div><div class="lbl">Sheets</div><div class="v">1 OF 1</div></div>
+    <div><div class="lbl">Units</div><div class="v">CSS PX @ 1×</div></div>
+    <div><div class="lbl">Scale</div><div class="v">AS NOTED</div></div>
+    <div><div class="lbl">Source</div><div class="v">RAWDESK INDUSTRIAL DASHBOARD V3</div></div>
+    
+    <div class="notes">
+      <div>
+        <span class="nh">NOTES:<span>(UNLESS OTHERWISE SPECIFIED)</span></span>
+        <ol>
+          <li>Do not scale from screen. Read the dimension variables and formulas.</li>
+          <li>All dimensions in CSS px at 1×. Padding is measured inside structural borders.</li>
+          <li>Slots are architectural placeholders. Real labels and icons are out of scope.</li>
+        </ol>
+      </div>
+      <div>
+        <span class="nh" aria-hidden="true">&nbsp;</span>
+        <ol start="4">
+          <li>Every dimension is coded (S1, B1, H1...). Values and derived formulas are listed in the variable tables.</li>
+          <li>HUG = sized by its content · FLEX = takes remaining space · FILL = full container width.</li>
+          <li>Tactile brutalist drop shadows use crisp zero-blur coordinate offsets (O1, O2).</li>
+          <li>Monochrome by design. The 4 runtime themes (Manila, Cyberpunk, Toxic, CAD) map to structural gray tokens.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="figs">
+      <div><div class="lbl">W · chassis-w</div><div class="v">1024–1720</div></div>
+      <div><div class="lbl">S1 · chassis-pad</div><div class="v">20</div></div>
+      <div><div class="lbl">S2 · well-pad</div><div class="v">16</div></div>
+      <div><div class="lbl">S3 · grid-gap</div><div class="v">16</div></div>
+      <div><div class="lbl">B1 · border-heavy</div><div class="v">3</div></div>
+      <div><div class="lbl">O1 · shadow-x</div><div class="v">6</div></div>
+      <div><div class="lbl">O2 · shadow-y</div><div class="v">6</div></div>
+    </div>
+  </header>
+
+  <div class="sheetwrap">
+    <div class="scroll">
+      <svg id="sh1" viewBox="0 0 1700 1060" role="img" aria-label="Sheet 1: Tactile Industrial Command Station V3 Architecture"></svg>
+    </div>
+    <div class="foot">
+      <span>2026-11-06 &nbsp;|&nbsp; INDUSTRIAL DASHBOARD ARCHITECTURE REFERENCE</span>
+      <span><b>COMMAND STATION V3 · SYSTEM SPECIFICATION</b> &nbsp;|&nbsp; SHEET 1 OF 1</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const NS = 'http://www.w3.org/2000/svg';
+let sv, A, HAT, uid = 0;
+
+function mk(t, a, p) {
+  const e = document.createElementNS(NS, t);
+  for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]);
+  (p || sv).appendChild(e);
+  return e;
+}
+
+function tx(x, y, s, c, a, p) {
+  const t = mk('text', Object.assign({ x: x, y: y, class: c || 'dt' }, a || {}), p);
+  t.textContent = s;
+  return t;
+}
+
+function begin(id) {
+  sv = document.getElementById(id);
+  sv.innerHTML = '';
+  const n = uid++;
+  const d = mk('defs', {});
+  const m = mk('marker', {
+    id: 'ar' + n,
+    viewBox: '0 0 10 10',
+    refX: 10,
+    refY: 5,
+    markerWidth: 7,
+    markerHeight: 7,
+    orient: 'auto-start-reverse',
+    markerUnits: 'userSpaceOnUse'
+  }, d);
+  mk('path', { d: 'M0,1.7 L10,5 L0,8.3 z', class: 'arrow' }, m);
+
+  const pt = mk('pattern', {
+    id: 'hat' + n,
+    width: 6,
+    height: 6,
+    patternUnits: 'userSpaceOnUse',
+    patternTransform: 'rotate(45)'
+  }, d);
+  mk('line', { x1: 0, y1: 0, x2: 0, y2: 6, class: 'hl' }, pt);
+
+  A = 'url(#ar' + n + ')';
+  HAT = 'url(#hat' + n + ')';
+  rr(20, 20, 1660, 1020, 16, 'border');
+}
+
+/* Dimension & Drawing Helpers */
+function dimH(x1, x2, y, e1, e2, l, o) {
+  o = o || {};
+  [[x1, e1], [x2, e2]].forEach(([x, e]) => {
+    if (e == null) return;
+    const s = Math.sign(y - e) || 1;
+    mk('line', { x1: x, y1: e + s * 3, x2: x, y2: y + s * 5, class: 'ext' });
+  });
+  if (x2 - x1 >= 28) {
+    mk('line', { x1: x1, y1: y, x2: x2, y2: y, class: 'dl', 'marker-start': A, 'marker-end': A });
+  } else {
+    mk('line', { x1: x1 - 12, y1: y, x2: x1, y2: y, class: 'dl', 'marker-end': A });
+    mk('line', { x1: x2 + 12, y1: y, x2: x2, y2: y, class: 'dl', 'marker-end': A });
+    mk('line', { x1: x1, y1: y, x2: x2, y2: y, class: 'dl' });
+  }
+  tx((x1 + x2) / 2 + (o.dx || 0), (o.below ? y + 13 : y - 4) + (o.dy || 0), l, o.c || 'dt', { 'text-anchor': 'middle' });
+}
+
+function dimV(y1, y2, x, e1, e2, l, o) {
+  o = o || {};
+  [[y1, e1], [y2, e2]].forEach(([y, e]) => {
+    if (e == null) return;
+    const s = Math.sign(x - e) || 1;
+    mk('line', { x1: e + s * 3, y1: y, x2: x + s * 5, y2: y, class: 'ext' });
+  });
+  if (y2 - y1 >= 28) {
+    mk('line', { x1: x, y1: y1, x2: x, y2: y2, class: 'dl', 'marker-start': A, 'marker-end': A });
+  } else {
+    mk('line', { x1: x, y1: y1 - 12, x2: x, y2: y1, class: 'dl', 'marker-end': A });
+    mk('line', { x1: x, y1: y2 + 12, x2: x, y2: y2, class: 'dl', 'marker-end': A });
+    mk('line', { x1: x, y1: y1, x2: x, y2: y2, class: 'dl' });
+  }
+  const c = (y1 + y2) / 2;
+  if (o.side) {
+    const r = o.side === 'r';
+    tx(r ? x + 6 : x - 6, c + 4 + (o.dy || 0), l, o.c || 'dt', { 'text-anchor': r ? 'start' : 'end' });
+  } else {
+    tx(x - 5, c + (o.dy || 0), l, o.c || 'dt', { 'text-anchor': 'middle', transform: 'rotate(-90 ' + (x - 5) + ' ' + c + ')' });
+  }
+}
+
+function callout(px, py, ex, ey, l, dir, c) {
+  const s = dir || (ex >= px ? 1 : -1);
+  mk('circle', { cx: px, cy: py, r: 1.8, class: 'dot' });
+  mk('polyline', { points: px + ',' + py + ' ' + ex + ',' + ey + ' ' + (ex + s * 10) + ',' + ey, class: 'lead' });
+  tx(ex + s * 14, ey + 4, l, c || 'dt', { 'text-anchor': s > 0 ? 'start' : 'end' });
+}
+
+function rad(cx, cy, r, c, l, L) {
+  const sx = c.includes('l') ? -1 : 1, sy = c.includes('t') ? -1 : 1;
+  const ox = cx - sx * r, oy = cy - sy * r;
+  const px = ox + sx * r * Math.SQRT1_2, py = oy + sy * r * Math.SQRT1_2;
+  callout(px, py, px + sx * L, py + sy * L, l, sx);
+}
+
+function nb(x, y, n) {
+  mk('rect', { x: x - 6, y: y - 6, width: 12, height: 12, class: 'nb' });
+  tx(x, y + 3.5, String(n), 'nbt', { 'text-anchor': 'middle' });
+}
+
+function rr(x, y, w, h, r, c, ex) {
+  return mk('rect', Object.assign({ x: x, y: y, width: w, height: h, rx: r, class: c }, ex || {}));
+}
+
+function slotLabel(x, y, w, h, l, al) {
+  tx(al === 'l' ? x + 6 : x + w / 2, y + h / 2 + 3, l, 'sl', { 'text-anchor': al === 'l' ? 'start' : 'middle' });
+}
+
+function title(x, y, t, s) {
+  tx(x, y, t, 'vt', { 'text-anchor': 'middle' });
+  if (s) tx(x, y + 14, s, 'dts', { 'text-anchor': 'middle' });
+}
+
+function table(x, y, ttl, rows) {
+  const ws = [42, 88, 98], rh = 17;
+  tx(x, y - 8, ttl, 'vt');
+  const all = [['Code', 'Variable', 'Value']].concat(rows);
+  all.forEach((r, i) => {
+    let cx2 = x;
+    r.forEach((c, j) => {
+      mk('rect', { x: cx2, y: y + i * rh, width: ws[j], height: rh, class: 'thin' });
+      tx(cx2 + (j ? ws[j] / 2 : 6), y + i * rh + 12, c, i ? 'tc' : 'th', { 'text-anchor': j ? 'middle' : 'start' });
+      cx2 += ws[j];
+    });
+  });
+  return y + all.length * rh + 32;
+}
+
+function detailRef(cx, cy, r, lbl, lx, ly) {
+  mk('circle', { cx: cx, cy: cy, r: r, class: 'ph' });
+  const a = Math.atan2(ly - cy, lx - cx);
+  mk('line', { x1: cx + r * Math.cos(a), y1: cy + r * Math.sin(a), x2: lx, y2: ly, class: 'lead' });
+  tx(lx + (lx < cx ? -4 : 4), ly + 4, lbl, 'dts', { 'text-anchor': lx < cx ? 'end' : 'start' });
+}
+
+/* Variable Dictionaries */
+const VAR = {
+  spacing: [
+    ['S1', 'chassis-pad', '20'],
+    ['S2', 'well-pad', '16'],
+    ['S3', 'grid-gap', '16'],
+    ['S4', 'control-gap', '8'],
+    ['S5', 'lead-gap', '6'],
+    ['S6', 'inset-groove', '4'],
+    ['S7', 'badge-pad', '6']
+  ],
+  size: [
+    ['B1', 'border-heavy', '3'],
+    ['B2', 'border-med', '2'],
+    ['B3', 'border-light', '1'],
+    ['W', 'chassis-w', '1024–1720'],
+    ['H1', 'titlebar-h', '40'],
+    ['H2', 'header-h', '96'],
+    ['H3', 'bento-grid-h', '460'],
+    ['H4', 'button-h', '32'],
+    ['H5', 'badge-h', '20'],
+    ['Z1', 'win-control', '24'],
+    ['Z2', 'status-led', '10']
+  ],
+  radius: [
+    ['R1', 'r-chassis', '4'],
+    ['R2', 'r-well', '2'],
+    ['R3', 'r-button', '4'],
+    ['R4', 'r-pill', 'h ÷ 2 = 10']
+  ],
+  shadow: [
+    ['O1', 'shadow-x', '6'],
+    ['O2', 'shadow-y', '6'],
+    ['O3', 'btn-shadow', '4'],
+    ['E1', 'env-top', '0'],
+    ['E2', 'env-right', 'O1 = 6'],
+    ['E3', 'env-bottom', 'O2 = 6']
+  ],
+  grid: [
+    ['T1', 'touch-min', '44 [TBD]'],
+    ['V1', 'viewport-margin', '[TBD]'],
+    ['MH', 'max-height', '100vh − 2·V1'],
+    ['G1', 'col-left-flex', '1.3 · FLEX'],
+    ['G2', 'col-right-flex', '1.0 · FLEX']
+  ]
+};
+
+/* =================== BEGIN SHEET 1 =================== */
+begin('sh1');
+
+/* 1. General Notes Top-Left */
+const NX = 48, NY = 58;
+tx(NX, NY, 'NOTES:', 'nth');
+tx(NX + 62, NY, '(UNLESS OTHERWISE SPECIFIED)', 'nt');
+[
+  [1, 'SYSTEM TITLEBAR SPANS FULL BLEED; HOSTS LOGO & Z1 CONTROLS.'],
+  [2, 'BENTO MATRIX MODULES MAINTAIN CONSTANT S3 GAP (16 PX).'],
+  [3, 'CHRONO LCD & TILES USE S6 (4 PX) SKEUOMORPHIC INSET GROOVES.'],
+  [4, 'TACTILE KEYS DROP BY O3 ON ACTIVE STATE (+3PX DISPLACEMENT).'],
+  [5, 'HARD DROP SHADOW O1, O2 USES ZERO BLUR & SOLID CLEARANCE.'],
+  [6, 'CHASSIS WIDTH W SCALES 1024 TO 1720 (DRAWN AT REF 1280).'],
+  [7, 'ALL INTERACTIVE CONTROLS HIT-TESTED TO 44 MIN TOUCH (T1) [TBD].']
+].forEach(([n, t], i) => {
+  const y = NY + 28 + i * 23;
+  nb(NX + 6, y - 4, n);
+  tx(NX + 22, y, t, 'nt');
+});
+
+/* 2. Shadow Envelope (0.45:1 under notes) */
+{
+  const s = 0.45, EX = 90, EY = 280, CW = 620, CH = 340;
+  const ex = v => EX + v * s, ey = v => EY + v * s;
+  
+  // Envelope dashed outline
+  mk('rect', { x: ex(0), y: ey(0), width: (CW + 18) * s, height: (CH + 18) * s, class: 'env' });
+  // Solid hard shadow offset
+  mk('rect', { x: ex(14), y: ey(14), width: CW * s, height: CH * s, rx: 4 * s, fill: HAT, class: 'hs' });
+  // Chassis footprint
+  mk('rect', { x: ex(0), y: ey(0), width: CW * s, height: CH * s, rx: 4 * s, class: 'obj' });
+  
+  dimV(ey(0), ey(14), ex(CW + 36), null, null, 'E3 = O2', { side: 'r', c: 'dts' });
+  dimH(ex(CW), ex(CW + 14), ey(CH + 34), ey(CH), ey(CH + 14), 'E2 = O1', { below: true, c: 'dts' });
+  
+  nb(ex(CW + 14) + 12, ey(14) + 6, 5);
+  title(ex(CW / 2), ey(CH + 14) + 38, 'Shadow envelope', 'Scale 0.45:1 · Hard offset O1, O2 (zero blur)');
+}
+
+/* 3. Exploded Axonometric View (Left / Bottom-Left) */
+{
+  const sc = 0.42, TX = 260, TY = 750, gap = 44;
+  const a = 0.94 * sc, b = 0.17 * sc, c = -0.34 * sc, dd = 0.47 * sc;
+  const P = (x, y, z) => [TX + a * x + c * y, TY + b * x + dd * y - z];
+  const G = z => mk('g', { transform: 'matrix(' + a + ',' + b + ',' + c + ',' + dd + ',' + TX + ',' + (TY - z) + ')' });
+  const R2 = (g, x, y, w, h, r, cls, extra) => mk('rect', Object.assign({ x: x, y: y, width: w, height: h, rx: r, class: cls, 'vector-effect': 'non-scaling-stroke' }, extra || {}), g);
+  
+  const EW = 600, EH = 320;
+  // Corner alignment dashed guides
+  [[0, 0], [EW, 0], [EW, EH], [0, EH]].forEach(([x, y]) => {
+    const p1 = P(x, y, gap * 0.5), p2 = P(x, y, gap * 4.2);
+    mk('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], class: 'ph' });
+  });
+
+  // Layer 0: Canvas / Desk
+  let g = G(0);
+  R2(g, -24, -24, EW + 48, EH + 48, 0, 'thin');
+  
+  // Layer 1: Hard Shadow
+  g = G(gap * 1);
+  R2(g, 12, 12, EW, EH, 4, 'hs', { fill: HAT });
+  
+  // Layer 2: Main Chassis Shell
+  g = G(gap * 2);
+  R2(g, 0, 0, EW, EH, 4, 'obj');
+  mk('line', { x1: 0, y1: 32, x2: EW, y2: 32, class: 'cut', 'vector-effect': 'non-scaling-stroke' }, g);
+  
+  // Layer 3: Inset Wells & Bento Modules
+  g = G(gap * 3);
+  R2(g, 16, 44, EW - 32, 60, 4, 'well');
+  R2(g, 16, 116, 320, 90, 4, 'well');
+  R2(g, 350, 116, 234, 90, 4, 'well');
+  R2(g, 16, 218, 320, 90, 4, 'well');
+  R2(g, 350, 218, 234, 90, 4, 'well');
+  
+  // Layer 4: Interactive Slots & Controls
+  g = G(gap * 4);
+  R2(g, 16, 8, 16, 16, 2, 'thin');
+  R2(g, 40, 8, 200, 16, 2, 'slot');
+  R2(g, EW - 110, 6, 24, 20, 2, 'hug');
+  R2(g, EW - 80, 6, 24, 20, 2, 'hug');
+  R2(g, EW - 50, 6, 24, 20, 2, 'hug');
+  R2(g, 28, 54, 300, 24, 2, 'slot');
+  R2(g, EW - 170, 50, 140, 46, 2, 'accent-well');
+  R2(g, 26, 126, 300, 70, 2, 'slot');
+  R2(g, 360, 126, 214, 70, 2, 'slot');
+  R2(g, 26, 228, 300, 70, 2, 'slot');
+  R2(g, 360, 228, 214, 70, 2, 'slot');
+
+  // Leaders & Labels
+  const LX = 210;
+  [
+    [0, [-24, EH + 24], 'L0 · Desk Surface', 'Viewport canvas · V1 [TBD]'],
+    [gap * 1, [12, EH + 12], 'L1 · Hard Shadow', 'O1, O2 offset · Zero blur'],
+    [gap * 2, [0, EH], 'L2 · Chassis Shell', 'B1 heavy border · R1 corner'],
+    [gap * 3, [16, 218], 'L3 · Inset Wells', 'S6 groove · B2 border · Modules'],
+    [gap * 4, [26, 228], 'L4 · Slots & Controls', 'Buttons · LCD clock · Sliders']
+  ].forEach(([z, [x, y], t, st]) => {
+    const p1 = P(x, y, z);
+    mk('circle', { cx: p1[0], cy: p1[1], r: 1.8, class: 'dot' });
+    mk('polyline', { points: p1[0] + ',' + p1[1] + ' ' + (LX + 12) + ',' + p1[1] + ' ' + LX + ',' + p1[1], class: 'lead' });
+    tx(LX - 4, p1[1] - 2, t, 'vt', { 'text-anchor': 'end' });
+    tx(LX - 4, p1[1] + 11, st, 'dts', { 'text-anchor': 'end' });
+  });
+
+  title(380, TY + 144, 'Exploded view', 'Axonometric projection · z gaps schematic');
+}
+
+/* 4. Plan View (Top Center / Main) */
+{
+  const k = 0.58, PX = 630, PY = 84;
+  const X = v => PX + v * k, Y = v => PY + v * k;
+  const W_RAW = 1280, H_RAW = 680;
+  
+  // Shadow backing for Plan View
+  rr(X(6), Y(6), W_RAW * k, H_RAW * k, 4 * k, 'hs', { fill: HAT });
+  // Main Chassis Frame
+  rr(X(0), Y(0), W_RAW * k, H_RAW * k, 4 * k, 'obj');
+
+  // Titlebar Region (H1 = 40)
+  rr(X(0), Y(0), W_RAW * k, 40 * k, 0, 'hug');
+  mk('line', { x1: X(0), y1: Y(40), x2: X(W_RAW), y2: Y(40), class: 'cut' });
+  
+  // Titlebar Lead Icon Box
+  rr(X(16), Y(10), 20 * k, 20 * k, 2, 'thin');
+  mk('line', { x1: X(16), y1: Y(10), x2: X(36), y2: Y(30), class: 'thin' });
+  mk('line', { x1: X(36), y1: Y(10), x2: X(16), y2: Y(30), class: 'thin' });
+  
+  // Titlebar Title Slot
+  rr(X(44), Y(10), 380 * k, 20 * k, 2, 'slot');
+  slotLabel(X(44), Y(10), 380 * k, 20 * k, 'Title slot · flex', 'l');
+  
+  // Titlebar Build Tag Slot
+  rr(X(434), Y(11), 160 * k, 18 * k, 2, 'slot');
+  slotLabel(X(434), Y(11), 160 * k, 18 * k, 'Build spec · hug');
+
+  // Operator Badge Slot
+  rr(X(W_RAW - 210), Y(9), 90 * k, 22 * k, 2, 'hug');
+  slotLabel(X(W_RAW - 210), Y(9), 90 * k, 22 * k, 'ID · hug');
+
+  // Window Controls Group (Z1 = 24)
+  const WCG_X = W_RAW - 105;
+  rr(X(WCG_X), Y(8), 24 * k, 24 * k, 2, 'hug');
+  slotLabel(X(WCG_X), Y(8), 24 * k, 24 * k, '—');
+  rr(X(WCG_X + 30), Y(8), 24 * k, 24 * k, 2, 'hug');
+  slotLabel(X(WCG_X + 30), Y(8), 24 * k, 24 * k, '□');
+  rr(X(WCG_X + 60), Y(8), 24 * k, 24 * k, 2, 'hug');
+  slotLabel(X(WCG_X + 60), Y(8), 24 * k, 24 * k, '✕');
+
+  // Subheader Utility Bar (Y = 48, H4 = 32)
+  rr(X(20), Y(50), 180 * k, 26 * k, 2, 'hug');
+  slotLabel(X(20), Y(50), 180 * k, 26 * k, 'Status indicator · hug', 'l');
+
+  const ACT_X = W_RAW - 360;
+  rr(X(ACT_X), Y(48), 104 * k, 30 * k, 4 * k, 'hug');
+  slotLabel(X(ACT_X), Y(48), 104 * k, 30 * k, 'Sys config');
+  rr(X(ACT_X + 114), Y(48), 114 * k, 30 * k, 4 * k, 'hug');
+  slotLabel(X(ACT_X + 114), Y(48), 114 * k, 30 * k, 'Widget matrix');
+  rr(X(ACT_X + 238), Y(48), 102 * k, 30 * k, 4 * k, 'hug');
+  slotLabel(X(ACT_X + 238), Y(48), 102 * k, 30 * k, 'Color matrix');
+
+  // Header Module (Y = 88, H2 = 96)
+  const HY = 88;
+  rr(X(20), Y(HY), (W_RAW - 40) * k, 96 * k, 4 * k, 'well');
+  // Protocol status badge
+  rr(X(36), Y(HY + 14), 180 * k, 20 * k, 2, 'hug');
+  slotLabel(X(36), Y(HY + 14), 180 * k, 20 * k, 'Protocol slot · hug', 'l');
+  // Operator Greeting Slot
+  rr(X(36), Y(HY + 40), 520 * k, 28 * k, 2, 'slot');
+  slotLabel(X(36), Y(HY + 40), 520 * k, 28 * k, 'Operator title slot · flex', 'l');
+  // Callsign badge slot
+  rr(X(36), Y(HY + 72), 140 * k, 16 * k, 2, 'hug');
+  slotLabel(X(36), Y(HY + 72), 140 * k, 16 * k, 'Callsign · hug', 'l');
+  // Date slot
+  rr(X(184), Y(HY + 72), 180 * k, 16 * k, 2, 'slot');
+  slotLabel(X(184), Y(HY + 72), 180 * k, 16 * k, 'Date stamp slot', 'l');
+
+  // LCD Chrono Well Inset
+  const LCD_X = W_RAW - 270;
+  rr(X(LCD_X), Y(HY + 14), 234 * k, 68 * k, 2, 'accent-well');
+  rr(X(LCD_X + 8), Y(HY + 20), 218 * k, 56 * k, 2, 'slot');
+  slotLabel(X(LCD_X + 8), Y(HY + 20), 218 * k, 20 * k, 'Digital chrono well · hug');
+  slotLabel(X(LCD_X + 8), Y(HY + 42), 218 * k, 30 * k, 'Value display slot · hug');
+
+  // Bento Grid Matrix (Y = 196, S3 = 16)
+  const BY = 196;
+  const COL1_W = 730;
+  const COL2_W = (W_RAW - 40 - 16) - COL1_W; // 494
+  const COL2_X = 20 + COL1_W + 16;           // 766
+
+  // Row 1 Widgets
+  // Left: Command Launchpad
+  rr(X(20), Y(BY), COL1_W * k, 140 * k, 4 * k, 'well');
+  slotLabel(X(28), Y(BY + 6), COL1_W * k, 18 * k, 'Module 01: Command Launchpad · flex', 'l');
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 4; c++) {
+      rr(X(36 + c * 170), Y(BY + 32 + r * 50), 154 * k, 40 * k, 2, 'slot');
+      slotLabel(X(36 + c * 170), Y(BY + 32 + r * 50), 154 * k, 40 * k, 'Shortcut key slot');
+    }
+  }
+
+  // Right: Chrono Focus Timer Station
+  rr(X(COL2_X), Y(BY), COL2_W * k, 140 * k, 4 * k, 'well');
+  slotLabel(X(COL2_X + 8), Y(BY + 6), COL2_W * k, 18 * k, 'Module 02: Chrono Focus Station · flex', 'l');
+  mk('circle', { cx: X(COL2_X + 70), cy: Y(BY + 78), r: 44 * k, class: 'slot' });
+  slotLabel(X(COL2_X + 30), Y(BY + 66), 80 * k, 24 * k, 'Timer dial');
+  rr(X(COL2_X + 130), Y(BY + 40), 160 * k, 26 * k, 2, 'slot');
+  slotLabel(X(COL2_X + 130), Y(BY + 40), 160 * k, 26 * k, 'Preset keys · hug');
+  rr(X(COL2_X + 130), Y(BY + 76), 160 * k, 34 * k, 4 * k, 'hug');
+  slotLabel(X(COL2_X + 130), Y(BY + 76), 160 * k, 34 * k, 'Cycle action · hug');
+
+  // Row 2 Widgets
+  const BY2 = BY + 140 + 16;
+  rr(X(20), Y(BY2), COL1_W * k, 140 * k, 4 * k, 'well');
+  slotLabel(X(28), Y(BY2 + 6), COL1_W * k, 18 * k, 'Module 03: Task Directives Manifest · flex', 'l');
+  for (let r = 0; r < 3; r++) {
+    rr(X(36), Y(BY2 + 30 + r * 34), 24 * k, 24 * k, 2, 'hug');
+    rr(X(68), Y(BY2 + 30 + r * 34), (COL1_W - 90) * k, 24 * k, 2, 'slot');
+    slotLabel(X(68), Y(BY2 + 30 + r * 34), (COL1_W - 90) * k, 24 * k, 'Directive row slot · fill', 'l');
+  }
+
+  // Right: Audio Engine & Noise
+  rr(X(COL2_X), Y(BY2), COL2_W * k, 140 * k, 4 * k, 'well');
+  slotLabel(X(COL2_X + 8), Y(BY2 + 6), COL2_W * k, 18 * k, 'Module 04: Audio & Noise Engine · flex', 'l');
+  rr(X(COL2_X + 16), Y(BY2 + 34), (COL2_W - 32) * k, 40 * k, 2, 'accent-well');
+  slotLabel(X(COL2_X + 16), Y(BY2 + 34), (COL2_W - 32) * k, 40 * k, 'Stream well · fill');
+  rr(X(COL2_X + 16), Y(BY2 + 86), (COL2_W - 32) * k, 32 * k, 2, 'slot');
+  slotLabel(X(COL2_X + 16), Y(BY2 + 86), (COL2_W - 32) * k, 32 * k, 'Noise faders & controls · fill');
+
+  // Row 3 Widgets
+  const BY3 = BY2 + 140 + 16;
+  rr(X(20), Y(BY3), COL1_W * k, 140 * k, 4 * k, 'well');
+  slotLabel(X(28), Y(BY3 + 6), COL1_W * k, 18 * k, 'Module 05: Photo Reel Vision Frame · flex', 'l');
+  for (let c = 0; c < 3; c++) {
+    rr(X(36 + c * 230), Y(BY3 + 30), 214 * k, 94 * k, 2, 'slot');
+    slotLabel(X(36 + c * 230), Y(BY3 + 30), 214 * k, 94 * k, 'Vision frame slot · hug');
+  }
+
+  // Right: Desk Calendar Matrix
+  rr(X(COL2_X), Y(BY3), COL2_W * k, 140 * k, 4 * k, 'well');
+  slotLabel(X(COL2_X + 8), Y(BY3 + 6), COL2_W * k, 18 * k, 'Module 06: Desk Calendar Matrix · flex', 'l');
+  rr(X(COL2_X + 16), Y(BY3 + 30), (COL2_W - 32) * k, 94 * k, 2, 'slot');
+  slotLabel(X(COL2_X + 16), Y(BY3 + 30), (COL2_W - 32) * k, 94 * k, 'Monthly date matrix · fill');
+
+  // Boxed Note Indicators in Plan View
+  nb(X(390), Y(20), 1);
+  nb(X(W_RAW - 90), Y(20), 1);
+  nb(X(748), Y(BY + 70), 2);
+  nb(X(LCD_X + 224), Y(HY + 24), 3);
+  nb(X(ACT_X + 170), Y(63), 4);
+  nb(X(W_RAW + 10), Y(H_RAW + 10), 5);
+  nb(X(COL1_W / 2 + 20), Y(BY3 + 158), 6);
+  nb(X(COL2_X + 210), Y(BY + 93), 7);
+
+  // Top Horizontal Dimension Chain (with staggered labels to avoid collision)
+  const TY1 = Y(-24);
+  dimH(X(0), X(16), TY1, Y(0), Y(10), 'S1', { dx: -8 });
+  dimH(X(16), X(36), TY1, null, Y(10), 'Z1', { dy: -12 });
+  dimH(X(36), X(44), TY1, null, Y(10), 'S5', { dx: 8 });
+  dimH(X(44), X(424), TY1, null, Y(10), 'FLEX', { c: 'dts' });
+  dimH(X(W_RAW - 210), X(W_RAW - 120), TY1, null, Y(9), 'HUG', { c: 'dts' });
+  dimH(X(W_RAW - 105), X(W_RAW - 15), TY1, null, Y(8), 'HUG', { c: 'dts' });
+  dimH(X(W_RAW - 15), X(W_RAW), TY1, null, Y(0), 'S1');
+  
+  // Overall Chassis Width
+  dimH(X(0), X(W_RAW), Y(-54), Y(-30), Y(-30), 'W');
+  tx(X(W_RAW / 2), Y(-70), 'W = 1024–1720 · REF 1280', 'dts', { 'text-anchor': 'middle' });
+
+  // Bottom Horizontal Chain (Columns & Grid Gap)
+  const BY_DIM = Y(H_RAW + 24);
+  dimH(X(0), X(20), BY_DIM, Y(H_RAW), Y(H_RAW - 20), 'S1', { below: true });
+  dimH(X(20), X(20 + COL1_W), BY_DIM, null, Y(BY3 + 140), 'COL 1 · FLEX', { below: true, c: 'dts' });
+  dimH(X(20 + COL1_W), X(COL2_X), BY_DIM, null, Y(BY3 + 140), 'S3', { below: true });
+  dimH(X(COL2_X), X(COL2_X + COL2_W), BY_DIM, null, Y(BY3 + 140), 'COL 2 · FLEX', { below: true, c: 'dts' });
+  dimH(X(COL2_X + COL2_W), X(W_RAW), BY_DIM, Y(H_RAW - 20), Y(H_RAW), 'S1', { below: true });
+
+  // Left Vertical Dimension Chain
+  const LX_DIM = X(-48);
+  dimV(Y(0), Y(40), LX_DIM, X(0), X(0), 'H1');
+  dimV(Y(40), Y(88), LX_DIM, null, X(20), 'H4', { dy: -4 });
+  dimV(Y(88), Y(HY + 96), LX_DIM, null, X(20), 'H2');
+  dimV(Y(HY + 96), Y(BY), LX_DIM, null, X(20), 'S3');
+  dimV(Y(BY), Y(H_RAW - 20), LX_DIM, null, X(20), 'H3');
+  dimV(Y(H_RAW - 20), Y(H_RAW), LX_DIM, null, X(0), 'S1');
+  
+  // Overall Height
+  dimV(Y(0), Y(H_RAW), X(-84), X(-52), X(-52), '(REF ' + H_RAW + ')');
+
+  // Right Vertical Detail Spacers
+  const RX_DIM = X(W_RAW + 40);
+  dimV(Y(0), Y(40), RX_DIM, X(W_RAW), X(W_RAW), 'H1', { side: 'r' });
+  dimV(Y(BY), Y(BY + 140), RX_DIM, null, X(W_RAW - 20), 'ROW 1', { side: 'r', c: 'dts' });
+  dimV(Y(BY2), Y(BY2 + 140), RX_DIM, null, X(W_RAW - 20), 'ROW 2', { side: 'r', c: 'dts' });
+  dimV(Y(BY3), Y(BY3 + 140), RX_DIM, null, X(W_RAW - 20), 'ROW 3', { side: 'r', c: 'dts' });
+
+  // Radius callout
+  rad(X(0), Y(0), 4 * k, 'tl', 'R1', 20);
+  rad(X(20), Y(HY), 4 * k, 'tl', 'R2', 18);
+  rad(X(W_RAW - 210), Y(9), 10 * k, 'tr', 'R4', 18);
+
+  // Detail Reference Circles
+  detailRef(X(0), Y(H_RAW), 18, 'DETAIL A', X(-36), Y(H_RAW - 20));
+  detailRef(X(LCD_X), Y(HY + 14), 22, 'DETAIL B', X(LCD_X - 44), Y(HY - 8));
+  detailRef(X(ACT_X + 114), Y(48), 20, 'DETAIL C', X(ACT_X + 114), Y(12));
+
+  // Plan view title positioned cleanly with extra clearance
+  title(X(W_RAW / 2), Y(H_RAW) + 64, 'Plan view · Bento matrix architecture', 'Scale 0.58:1 · Reference chassis W = 1280 px');
+}
+
+/* 5. Detail A · Brutalist Bevel & Hard Drop Shadow (Scale 4.0:1) */
+{
+  const K = 3.6, CX = 605, CY = 900;
+  const P = (u, v) => [CX + u * K, CY - v * K];
+  
+  // Hard Shadow Footprint
+  rr(P(6, 6)[0], P(6, 36)[1], 36 * K, 36 * K, 4 * K, 'hs', { fill: HAT });
+  // Chassis Outer Corner (B1 = 3px)
+  rr(P(0, 0)[0], P(0, 36)[1], 36 * K, 36 * K, 4 * K, 'obj');
+  // Inner Inset Well Outline (S6 = 4px inset, B2 = 2px)
+  rr(P(7, 7)[0], P(7, 36)[1], 29 * K, 29 * K, 2 * K, 'well');
+
+  // Dimensions
+  dimH(P(0, 0)[0], P(6, 0)[0], P(0, 42)[1], P(0, 36)[1], P(6, 36)[1], 'O1');
+  dimV(P(0, 0)[1], P(0, 6)[1], P(42, 0)[0], P(36, 0)[0], P(36, 6)[0], 'O2', { side: 'r' });
+  
+  dimH(P(0, 0)[0], P(3, 0)[0], P(0, 24)[1], null, null, 'B1', { dx: -8 });
+  dimH(P(3, 0)[0], P(7, 0)[0], P(0, 24)[1], null, null, 'S6', { dx: 8 });
+
+  tx(P(16, 16)[0], P(16, 16)[1], 'ZERO-BLUR', 'dts');
+  title(CX + 60, CY + 38, 'Detail A · Corner & shadow', 'Scale 3.6:1 · O1, O2 offset');
+}
+
+/* 6. Detail B · Skeuomorphic Inset Groove & Well (Scale 3.2:1) */
+{
+  const K = 3.2, BX = 835, BY = 900;
+  const X = v => BX + v * K, Y = v => BY - v * K;
+  
+  // Outer frame edge
+  rr(X(0), Y(36), 46 * K, 36 * K, 4 * K, 'obj');
+  // Recessed groove (S6 = 4px)
+  rr(X(4), Y(32), 38 * K, 28 * K, 2 * K, 'accent-well');
+  // Content slot inside groove (S2 = 16px pad from outer)
+  rr(X(12), Y(24), 22 * K, 12 * K, 2 * K, 'slot');
+  slotLabel(X(12), Y(24), 22 * K, 12 * K, 'LCD well');
+
+  dimH(X(0), X(4), Y(42), Y(36), Y(32), 'S6', { dx: -6 });
+  dimH(X(4), X(12), Y(42), null, Y(24), 'S2 − S6', { c: 'dts' });
+  dimV(Y(32), Y(36), X(52), X(42), X(46), 'B1', { side: 'r' });
+
+  title(BX + 70, BY + 38, 'Detail B · Inset groove', 'Scale 3.2:1 · Recessed LCD well');
+}
+
+/* 7. Detail C · Tactile Key Dynamics & Hit Area (Scale 3.2:1) */
+{
+  const K = 3.2, KX = 1065, KY = 900;
+  const X = v => KX + v * K, Y = v => KY - v * K;
+  
+  // Rest State Key with Shadow O3 = 4px
+  rr(X(4), Y(28), 34 * K, 24 * K, 4 * K, 'hs', { fill: HAT });
+  rr(X(0), Y(32), 34 * K, 24 * K, 4 * K, 'hug');
+  slotLabel(X(0), Y(32), 34 * K, 24 * K, 'Rest');
+
+  // Active / Pressed State (shifted dx=+3, dy=-3; shadow collapsed)
+  rr(X(46), Y(29), 34 * K, 24 * K, 4 * K, 'hug');
+  slotLabel(X(46), Y(29), 34 * K, 24 * K, 'Active');
+
+  // Touch Area Phantom Box (T1 = 44px min)
+  rr(X(-4), Y(38), 42 * K, 34 * K, 2 * K, 'ph');
+
+  dimV(Y(8), Y(32), X(-8), X(0), X(0), 'H4');
+  dimH(X(0), X(4), Y(40), Y(32), Y(28), 'O3');
+  callout(X(46), Y(29), X(36), Y(46), 'ACTIVE (+3, +3)', -1, 'dts');
+  callout(X(-4), Y(38), X(-14), Y(46), 'TOUCH HIT BOX T1', -1, 'dts');
+
+  title(KX + 70, KY + 38, 'Detail C · Key travel', 'Scale 3.2:1 · Physical stroke');
+}
+
+/* 8. Radius Details (Scale 2.2:1) */
+{
+  const q = 2.2, y0 = 835;
+  const items = [
+    ['R1', 'Chassis', 4],
+    ['R2', 'Wells', 2],
+    ['R3', 'Buttons', 4],
+    ['R4', 'Pill', 10]
+  ];
+  items.forEach(([c, n, r], i) => {
+    const x0 = 1290 + (i % 2) * 58;
+    const y_loc = y0 + Math.floor(i / 2) * 62;
+    const L = 20;
+    const P = (u, v) => [x0 + u * q, y_loc - v * q];
+    mk('path', { d: 'M' + P(0, L) + ' L' + P(0, r) + ' A' + r * q + ' ' + r * q + ' 0 0 0 ' + P(r, 0) + ' L' + P(L, 0), class: 'obj', fill: 'none' });
+    const cc = P(r, r);
+    mk('path', { d: 'M' + (cc[0] - 4) + ',' + cc[1] + ' h8 M' + cc[0] + ',' + (cc[1] - 4) + ' v8', class: 'thin' });
+    const a = 225 * Math.PI / 180;
+    mk('line', { x1: cc[0], y1: cc[1], x2: cc[0] + r * q * Math.cos(a), y2: cc[1] - r * q * Math.sin(a), class: 'dl', 'marker-end': A });
+    tx(x0 + L * q / 2 + 4, y_loc - L * q + 14, c, 'dt');
+    tx(x0, y_loc + 16, n, 'dts');
+  });
+  title(1345, y0 + 105, 'Radius details', 'Scale 2.2:1');
+}
+
+/* 9. Right Column Variable Tables */
+{
+  let y = table(1440, 52, 'Spacing', VAR.spacing);
+  y = table(1440, y, 'Size & Heights', VAR.size);
+  y = table(1440, y, 'Radius & Border', VAR.radius);
+  y = table(1440, y, 'Shadow & Offset', VAR.shadow);
+  table(1440, y, 'Grid & Keep-Out', VAR.grid);
+}
+
+})();
+</script>
+</body>
+</html>

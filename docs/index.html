@@ -3,31 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RawDesk — Your Goals. Your Controls. One Dashboard.</title>
-  <meta name="description" content="A distraction-free, offline-first personal command center built for creators, coders, and thinkers. Sealed in bold neo-brutalism." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ffe600'/><path d='M26 22 H50 C60 22 66 27 66 36 C66 43 59 48 50 48 H38 V78 H26 V22 Z M38 32 V38 H49 C52 38 54 37 54 35 C54 33 52 32 49 32 H38 Z' fill='%23000000'/><polygon points='46,46 66,46 53,61 70,61 44,80 51,65 38,65' fill='%23ff5252' stroke='%23000000' stroke-width='3'/></svg>" />
+  <title>RawDesk — The Apple-Grade Personal Dashboard</title>
+  <meta name="description" content="A distraction-free, offline-first personal workspace dashboard for creators, coders, and thinkers. Built with an Apple Cupertino frosted glass aesthetic." />
+  
+  <!-- Preserved Iconic Logo Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffe600'/><path d='M26 22 H50 C60 22 66 27 66 36 C66 43 59 48 50 48 H38 V78 H26 V22 Z M38 32 V38 H49 C52 38 54 37 54 35 C54 33 52 32 49 32 H38 Z' fill='%23000000'/><polygon points='46,46 66,46 53,61 70,61 44,80 51,65 38,65' fill='%23ff5252' stroke='%23000000' stroke-width='2.5'/></svg>" />
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CDN -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
-            manila: '#f4ebd9',
-            brandYellow: '#ffe600',
-            brandRed: '#ff5252',
-            brandCyan: '#4deeea',
-            brandGreen: '#74ee15',
+            appleBlue: '#0071e3',
+            appleDark: '#1d1d1f',
+            appleGray: '#86868b',
+            appleBg: '#f5f5f7',
           }
         }
       }
@@ -36,103 +38,76 @@
 
   <style>
     body {
-      background-color: #f4ebd9;
-      color: #000000;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f5f5f7;
+      color: #1d1d1f;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
       overflow-x: hidden;
     }
     ::selection {
-      background: #000000;
-      color: #ffe600;
+      background: #0071e3;
+      color: #ffffff;
     }
-    .brutal-card {
-      border: 3px solid #000000;
-      box-shadow: 5px 5px 0px #000000;
-      transition: all 0.15s ease-in-out;
+    .glass-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .brutal-card:hover {
-      box-shadow: 7px 7px 0px #000000;
-      transform: translate(-2px, -2px);
+    .glass-card:hover {
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.07), 0 2px 6px rgba(0, 0, 0, 0.03);
+      transform: translateY(-2px);
     }
-    .skeuo-btn {
-      border: 2px solid #000000;
-      box-shadow: 3px 3px 0px #000000;
-      transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 800;
+    .apple-btn {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .skeuo-btn:hover {
-      box-shadow: 4px 4px 0px #000000;
-      transform: translate(-1px, -1px);
-    }
-    .skeuo-btn:active {
-      box-shadow: 1px 1px 0px #000000;
-      transform: translate(2px, 2px);
-    }
-    .skeuo-inset {
-      border: 3px solid #000000;
-      box-shadow: inset 3px 3px 0px rgba(0,0,0,0.15);
-    }
-    @keyframes marquee {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
-    }
-    .animate-marquee {
-      display: flex;
-      width: 200%;
-      animation: marquee 22s linear infinite;
-    }
-    .animate-marquee:hover {
-      animation-play-state: paused;
+    .apple-btn:active {
+      transform: scale(0.97);
     }
   </style>
 </head>
-<body class="min-h-screen selection:bg-black selection:text-[#ffe600]">
+<body class="min-h-screen selection:bg-[#0071e3] selection:text-white antialiased">
 
-  <!-- TOP SYSTEM TICKER / NAVBAR -->
-  <nav class="sticky top-0 z-50 bg-[#f4ebd9] border-b-4 border-black">
+  <!-- TOP FROSTED NAVIGATION -->
+  <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-black/[0.06]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between py-3">
-        <!-- Logo -->
+      <div class="flex items-center justify-between py-3.5">
+        <!-- Logo & Brand (Preserving Iconic Monogram) -->
         <a href="#" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 bg-[#ffe600] flex items-center justify-center border-3 border-black shadow-[3px_3px_0px_#000] group-hover:rotate-3 transition-transform">
-            <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <div class="w-9 h-9 rounded-[10px] bg-[#ffe600] border border-black/10 shadow-sm flex items-center justify-center transition-transform group-hover:scale-105">
+            <svg width="20" height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M26 22 H50 C60 22 66 27 66 36 C66 43 59 48 50 48 H38 V78 H26 V22 Z M38 32 V38 H49 C52 38 54 37 54 35 C54 33 52 32 49 32 H38 Z" fill="#000000" />
               <polygon points="46,46 66,46 53,61 70,61 44,80 51,65 38,65" fill="#ff5252" stroke="#000000" stroke-width="2.5" />
             </svg>
           </div>
           <div>
-            <span class="font-black text-xl tracking-tight uppercase">RawDesk</span>
-            <span class="ml-2 font-mono text-[10px] font-black bg-[#ffe600] text-black px-1.5 py-0.5 border-2 border-black">
-              V2.0
+            <span class="font-bold text-base tracking-tight text-[#1d1d1f]">RawDesk</span>
+            <span class="ml-2 font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0071e3]/10 text-[#0071e3]">
+              v3.0
             </span>
           </div>
         </a>
 
         <!-- Navigation Links -->
-        <div class="hidden md:flex items-center gap-6">
-          <a href="#features" class="font-mono text-xs font-black uppercase tracking-wider hover:underline decoration-[3px] underline-offset-4">
-            Features
-          </a>
-          <a href="#preview" class="font-mono text-xs font-black uppercase tracking-wider hover:underline decoration-[3px] underline-offset-4">
-            Live Preview
-          </a>
-          <a href="#specs" class="font-mono text-xs font-black uppercase tracking-wider hover:underline decoration-[3px] underline-offset-4">
-            Architecture
-          </a>
-          <a href="https://github.com/mahadevanpb/RawDesk" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-black uppercase tracking-wider bg-white text-black px-2.5 py-1 border-2 border-black shadow-[2px_2px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-transform">
-            GitHub Repo ↗
+        <div class="hidden md:flex items-center gap-7 text-sm font-medium text-[#86868b]">
+          <a href="#features" class="hover:text-[#1d1d1f] transition-colors">Features</a>
+          <a href="#preview" class="hover:text-[#1d1d1f] transition-colors">Interactive Demo</a>
+          <a href="#architecture" class="hover:text-[#1d1d1f] transition-colors">Architecture</a>
+          <a href="rawdesk-v3-dimensional-drawing.html" target="_blank" class="hover:text-[#1d1d1f] transition-colors flex items-center gap-1">
+            <span>CAD Specs</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/5 font-mono">DWG</span>
           </a>
         </div>
 
-        <!-- CTA & Clock -->
+        <!-- Right Action Controls -->
         <div class="flex items-center gap-3">
-          <div class="hidden sm:flex items-center gap-1.5 font-mono text-[10px] font-black bg-black text-[#ffe600] px-2.5 py-1.5 border-2 border-black">
-            <span class="w-2 h-2 rounded-full bg-[#74ee15] animate-ping inline-block mr-1"></span>
-            <span id="system-clock">00:00:00</span>
+          <div class="hidden sm:flex items-center gap-1.5 text-xs font-mono font-medium px-3 py-1 rounded-full bg-black/[0.04] text-[#1d1d1f]">
+            <span class="w-2 h-2 rounded-full bg-[#34c759] animate-pulse"></span>
+            <span id="system-clock">12:00:00</span>
           </div>
-          <a href="https://github.com/mahadevanpb/RawDesk/releases" class="skeuo-btn bg-[#ff5252] text-white px-4 py-2 text-xs flex items-center gap-2">
-            <span>GET RAWDESK</span>
+          <a href="https://github.com/mahadevanpb/RawDesk/releases/tag/v3.0.0" class="apple-btn px-4 py-2 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+            <span>Download v3.0</span>
             <span>↓</span>
           </a>
         </div>
@@ -141,400 +116,321 @@
   </nav>
 
   <!-- HERO SECTION -->
-  <section class="relative pt-12 sm:pt-20 pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+  <section class="relative pt-16 sm:pt-24 pb-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
     <!-- Status Pill -->
-    <div class="inline-flex items-center gap-2 px-3 py-1.5 border-3 border-black bg-white shadow-[4px_4px_0px_#000] mb-8">
-      <span class="w-2.5 h-2.5 bg-[#74ee15] border-2 border-black inline-block animate-pulse"></span>
-      <span class="font-mono text-[11px] font-black tracking-wider uppercase">
-        Personal Command Center • Zero Cloud • 100% Local-First
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-black/[0.06] shadow-xs mb-8">
+      <span class="w-2 h-2 rounded-full bg-[#0071e3] inline-block"></span>
+      <span class="text-xs font-semibold text-[#1d1d1f] tracking-tight">
+        Personal Command Center • Cupertino Glass • 100% Local-First
       </span>
     </div>
 
     <!-- Main Headline -->
-    <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tighter leading-[0.92] text-black max-w-5xl mx-auto">
-      Your goals.<br/>
-      <span class="bg-[#ffe600] px-3 py-1 border-4 border-black shadow-[5px_5px_0px_#000] inline-block -rotate-1 mt-2 mb-2">
-        Your controls.
-      </span><br/>
-      One dashboard.
+    <h1 class="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight text-[#1d1d1f] max-w-4xl mx-auto leading-[1.05]">
+      Your goals. Your controls.<br />
+      <span class="bg-gradient-to-r from-[#0071e3] via-[#4deeea] to-[#34c759] bg-clip-text text-transparent">
+        One clean dashboard.
+      </span>
     </h1>
 
-    <p class="mt-8 text-base sm:text-lg text-black/75 max-w-2xl mx-auto font-sans leading-relaxed">
+    <p class="mt-6 text-lg sm:text-xl text-[#86868b] max-w-2xl mx-auto font-normal leading-relaxed">
       A distraction-free, offline-first personal dashboard built for creators, coders, and thinkers.
-      Photo goals, precision timers, task directives, and audio flow — sealed in bold, tactile neo-brutalism.
+      Photo memories, rich vision notes, precision focus timers, and system audio — sealed in elegant frosted glass.
     </p>
 
     <!-- Hero CTA Buttons -->
     <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
-      <a href="https://github.com/mahadevanpb/RawDesk/releases" class="skeuo-btn bg-black text-[#ffe600] px-8 py-4 text-sm flex items-center gap-3">
-        <span>⚡ DOWNLOAD WIN64 (.EXE)</span>
-        <span class="text-white text-xs px-2 py-0.5 bg-black border border-white font-mono">v2.0</span>
+      <a href="https://github.com/mahadevanpb/RawDesk/releases/tag/v3.0.0" class="apple-btn px-7 py-3.5 rounded-full bg-[#1d1d1f] hover:bg-black text-white text-sm font-semibold shadow-md flex items-center gap-2.5">
+        <span>Download for Windows (.exe)</span>
+        <span class="text-xs text-white/60 font-mono">v3.0.0</span>
       </a>
 
-      <a href="#preview" class="skeuo-btn bg-white text-black px-6 py-4 text-sm flex items-center gap-2">
-        <span>SEE LIVE PREVIEW</span>
+      <a href="#preview" class="apple-btn px-6 py-3.5 rounded-full bg-white hover:bg-white/80 border border-black/[0.08] text-[#1d1d1f] text-sm font-semibold shadow-xs flex items-center gap-2">
+        <span>Test Interactive Demo</span>
         <span>↓</span>
       </a>
     </div>
 
     <!-- Hero Mockup Frame -->
-    <div class="mt-14 max-w-5xl mx-auto brutal-card bg-white p-2 sm:p-4 border-4 border-black shadow-[10px_10px_0px_#000]">
-      <div class="bg-black text-[#ffe600] px-3 py-1.5 flex items-center justify-between text-xs font-mono font-black mb-2">
+    <div class="mt-16 max-w-6xl mx-auto rounded-3xl p-3 bg-white/60 backdrop-blur-2xl border border-black/[0.08] shadow-2xl">
+      <div class="px-4 py-2.5 flex items-center justify-between border-b border-black/[0.04] mb-2 text-xs font-medium text-[#86868b]">
         <div class="flex items-center gap-2">
-          <span class="w-3 h-3 bg-[#ff5252] border border-black inline-block"></span>
-          <span class="w-3 h-3 bg-[#ffe600] border border-black inline-block"></span>
-          <span class="w-3 h-3 bg-[#74ee15] border border-black inline-block"></span>
-          <span class="ml-2 uppercase tracking-widest text-[10px]">RAWDESK // INDUSTRIAL DASHBOARD V2.0</span>
+          <span class="w-3 h-3 rounded-full bg-[#ff5f56]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#ffbd2e]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#27c93f]"></span>
+          <span class="ml-2 font-semibold text-[#1d1d1f]">RawDesk 3.0</span>
         </div>
-        <span class="bg-[#ffe600] text-black px-2 py-0.5 text-[9px]">STANDALONE ELECTRON BUILD</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-[#0071e3]/10 text-[#0071e3] font-mono text-[11px]">CUPERTINO LIGHT</span>
       </div>
-      <img src="screenshots/rawdesk-dashboard-hero.png" alt="RawDesk Desktop Command Center" class="w-full h-auto border-2 border-black object-cover" />
+      <img src="screenshots/rawdesk-v3-hero-light.png" alt="RawDesk v3 Cupertino Dashboard" class="w-full h-auto rounded-2xl shadow-sm object-cover" />
     </div>
   </section>
-
-  <!-- MARQUEE TICKER 1 -->
-  <div class="w-full overflow-hidden border-y-4 border-black bg-[#ffe600] py-3 select-none">
-    <div class="animate-marquee whitespace-nowrap">
-      <div class="flex items-center gap-8 mx-4 font-mono font-black text-sm uppercase tracking-wider text-black">
-        <span>✦ ZERO CLOUD</span>
-        <span>✦ LOCAL-FIRST</span>
-        <span>✦ OFFLINE READY</span>
-        <span>✦ NEO-BRUTALIST</span>
-        <span>✦ POMODORO CHRONO ENGINE</span>
-        <span>✦ AMBIENT AUDIO</span>
-        <span>✦ PHOTO REEL FRAME</span>
-        <span>✦ TASK MANIFEST</span>
-        <span>✦ MULTI-THEME</span>
-        <span>✦ ELECTRON PORTABLE</span>
-        <span>✦ 100% PRIVACY</span>
-      </div>
-      <div class="flex items-center gap-8 mx-4 font-mono font-black text-sm uppercase tracking-wider text-black">
-        <span>✦ ZERO CLOUD</span>
-        <span>✦ LOCAL-FIRST</span>
-        <span>✦ OFFLINE READY</span>
-        <span>✦ NEO-BRUTALIST</span>
-        <span>✦ POMODORO CHRONO ENGINE</span>
-        <span>✦ AMBIENT AUDIO</span>
-        <span>✦ PHOTO REEL FRAME</span>
-        <span>✦ TASK MANIFEST</span>
-        <span>✦ MULTI-THEME</span>
-        <span>✦ ELECTRON PORTABLE</span>
-        <span>✦ 100% PRIVACY</span>
-      </div>
-    </div>
-  </div>
 
   <!-- KEY FEATURES SECTION -->
-  <section id="features" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section id="features" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-16">
-      <div class="inline-flex items-center gap-2 px-3 py-1 border-3 border-black bg-[#4deeea] shadow-[3px_3px_0px_#000] mb-4">
-        <span class="font-mono text-[11px] font-black uppercase tracking-wider">Modular Architecture</span>
-      </div>
-      <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-2">
-        Everything You Need.<br/>
-        <span class="bg-black text-[#ffe600] px-2.5 py-0.5 inline-block mt-2">Nothing You Don't.</span>
+      <span class="text-xs font-bold uppercase tracking-wider text-[#0071e3] px-3 py-1 rounded-full bg-[#0071e3]/10">
+        System Capabilities
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1d1d1f] mt-3">
+        Everything you need.<br />
+        <span class="text-[#86868b] font-medium">Nothing in the way.</span>
       </h2>
     </div>
 
-    <!-- 4 Pillar Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      <!-- Card 1 -->
-      <div class="brutal-card bg-white p-6 sm:p-8 flex flex-col justify-between">
+    <!-- Features Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Feature 1: Notes & Moodboard -->
+      <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="p-3 bg-[#ff5252] text-white border-2 border-black shadow-[3px_3px_0px_#000] font-mono font-black text-xl">
-              01
-            </span>
-            <span class="font-mono text-[10px] font-black bg-[#ff5252] text-white px-2.5 py-1 border-2 border-black uppercase">
-              VISION BOARD
-            </span>
+          <div class="w-12 h-12 rounded-2xl bg-[#0071e3]/10 text-[#0071e3] flex items-center justify-center font-bold text-xl mb-5">
+            📝
           </div>
-          <h3 class="font-black text-2xl uppercase tracking-tight mt-3">Photo Reel — Keep Goals In Sight</h3>
-          <p class="mt-3 text-black/70 text-sm leading-relaxed">
-            Pin your vision board, architectural renders, or motivational imagery directly in your primary eye-line.
-            Cycle through local photo folders with native directory dialogs, styled with vintage ISO 400 watermark framing and hover grayscale-to-color transition.
+          <h3 class="font-bold text-xl text-[#1d1d1f]">Notes & Vision Moodboards</h3>
+          <p class="mt-3 text-sm text-[#86868b] leading-relaxed">
+            Multi-tab memo workspace with support for markdown text, image attachments, and instant local caching. Paste screenshots directly from your clipboard.
           </p>
         </div>
-        <div class="mt-6 pt-4 border-t-2 border-black flex items-center justify-between font-mono text-xs font-black">
-          <span class="text-black/60">REEL ENGINE // DIRECTORY INTAKE</span>
-          <span class="text-black">ACTIVE</span>
+        <div class="mt-6 pt-4 border-t border-black/[0.06] flex items-center justify-between text-xs font-mono font-medium text-[#86868b]">
+          <span>ATTACHMENTS & MEMOS</span>
+          <span class="text-[#0071e3]">READY</span>
         </div>
       </div>
 
-      <!-- Card 2 -->
-      <div class="brutal-card bg-white p-6 sm:p-8 flex flex-col justify-between">
+      <!-- Feature 2: In-Place Grid Resizer -->
+      <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="p-3 bg-[#ffe600] text-black border-2 border-black shadow-[3px_3px_0px_#000] font-mono font-black text-xl">
-              02
-            </span>
-            <span class="font-mono text-[10px] font-black bg-[#ffe600] text-black px-2.5 py-1 border-2 border-black uppercase">
-              DEEP WORK
-            </span>
+          <div class="w-12 h-12 rounded-2xl bg-[#34c759]/10 text-[#34c759] flex items-center justify-center font-bold text-xl mb-5">
+            📐
           </div>
-          <h3 class="font-black text-2xl uppercase tracking-tight mt-3">Chrono Focus Station V2</h3>
-          <p class="mt-3 text-black/70 text-sm leading-relaxed">
-            Industrial Pomodoro station featuring 25m sprint presets, 5m rests, 15m deep resets, and free-tracking stopwatch mode.
-            Includes automatic cycle counting, completed session logging with notes, and high-visibility digital numerals.
+          <h3 class="font-bold text-xl text-[#1d1d1f]">Dynamic In-Place Resizer</h3>
+          <p class="mt-3 text-sm text-[#86868b] leading-relaxed">
+            Toggle edit mode to scale widgets with span pills (1x, 2x, 3x, Full) or reorder cards. The elastic row-filling algorithm guarantees zero vacant gaps.
           </p>
         </div>
-        <div class="mt-6 pt-4 border-t-2 border-black flex items-center justify-between font-mono text-xs font-black">
-          <span class="text-black/60">CHRONO PROTOCOL // SPRINT ENGINE</span>
-          <span class="text-black">ACTIVE</span>
+        <div class="mt-6 pt-4 border-t border-black/[0.06] flex items-center justify-between text-xs font-mono font-medium text-[#86868b]">
+          <span>ELASTIC AUTO-FIT</span>
+          <span class="text-[#34c759]">FLEXIBLE</span>
         </div>
       </div>
 
-      <!-- Card 3 -->
-      <div class="brutal-card bg-white p-6 sm:p-8 flex flex-col justify-between">
+      <!-- Feature 3: Focus Timer Engine -->
+      <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="p-3 bg-[#4deeea] text-black border-2 border-black shadow-[3px_3px_0px_#000] font-mono font-black text-xl">
-              03
-            </span>
-            <span class="font-mono text-[10px] font-black bg-[#4deeea] text-black px-2.5 py-1 border-2 border-black uppercase">
-              TACTILE GRID
-            </span>
+          <div class="w-12 h-12 rounded-2xl bg-[#ff9500]/10 text-[#ff9500] flex items-center justify-center font-bold text-xl mb-5">
+            ⏱️
           </div>
-          <h3 class="font-black text-2xl uppercase tracking-tight mt-3">Dynamic Widget Matrix</h3>
-          <p class="mt-3 text-black/70 text-sm leading-relaxed">
-            No fixed rigid templates. Open the Widget Matrix modal to dynamically reorder modules, hide unused surfaces, or configure an ultra-minimal focus mode with just one single clock and task list.
+          <h3 class="font-bold text-xl text-[#1d1d1f]">Apple Watch Focus Timer</h3>
+          <p class="mt-3 text-sm text-[#86868b] leading-relaxed">
+            Circular SVG progress ring with 25m sprint presets, short and long breaks, and stopwatch mode. Automatically archives completed deep-work sessions.
           </p>
         </div>
-        <div class="mt-6 pt-4 border-t-2 border-black flex items-center justify-between font-mono text-xs font-black">
-          <span class="text-black/60">BENTO MATRIX // MODULAR ARRANGER</span>
-          <span class="text-black">ACTIVE</span>
-        </div>
-      </div>
-
-      <!-- Card 4 -->
-      <div class="brutal-card bg-white p-6 sm:p-8 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="p-3 bg-[#74ee15] text-black border-2 border-black shadow-[3px_3px_0px_#000] font-mono font-black text-xl">
-              04
-            </span>
-            <span class="font-mono text-[10px] font-black bg-[#74ee15] text-black px-2.5 py-1 border-2 border-black uppercase">
-              FLOW STATE
-            </span>
-          </div>
-          <h3 class="font-black text-2xl uppercase tracking-tight mt-3">Audio Station & Task Manifest</h3>
-          <p class="mt-3 text-black/70 text-sm leading-relaxed">
-            One-touch access to curated low-fi ambient streams and direct system media controls. Paired with a priority task directive manifest that preserves all checklist state strictly on your local disk.
-          </p>
-        </div>
-        <div class="mt-6 pt-4 border-t-2 border-black flex items-center justify-between font-mono text-xs font-black">
-          <span class="text-black/60">MEDIA IPC // LOCAL PERSISTENCE</span>
-          <span class="text-black">ACTIVE</span>
+        <div class="mt-6 pt-4 border-t border-black/[0.06] flex items-center justify-between text-xs font-mono font-medium text-[#86868b]">
+          <span>POMODORO & STOPWATCH</span>
+          <span class="text-[#ff9500]">ACTIVE</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- INTERACTIVE LIVE PREVIEW SECTION -->
-  <section id="preview" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- INTERACTIVE DEMO TEST-BENCH -->
+  <section id="preview" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-12">
-      <div class="inline-flex items-center gap-2 px-3 py-1 border-3 border-black bg-[#ff5252] text-white shadow-[3px_3px_0px_#000] mb-4">
-        <span class="font-mono text-[11px] font-black uppercase tracking-wider">Interactive Station Demo</span>
-      </div>
-      <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-2">
-        Touch. Click. Test Drive.
+      <span class="text-xs font-bold uppercase tracking-wider text-[#34c759] px-3 py-1 rounded-full bg-[#34c759]/10">
+        Live Test-Bench
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1d1d1f] mt-3">
+        Touch. Click. Experience.
       </h2>
-      <p class="mt-3 text-base text-black/70 max-w-xl mx-auto">
-        Every widget below is fully interactive in your browser right now. Start the chrono timer, check off task directives, and cycle photo frames.
+      <p class="mt-3 text-base text-[#86868b] max-w-lg mx-auto">
+        Every component below is fully interactive in your browser right now. Start the timer, toggle tasks, or test the note tabs.
       </p>
     </div>
 
-    <!-- Interactive Bento Station -->
-    <div class="brutal-card bg-white p-5 sm:p-7 border-4 border-black shadow-[8px_8px_0px_#000]">
-      <div class="flex items-center justify-between pb-3 mb-5 border-b-2 border-black">
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 bg-[#ff5252] border-2 border-black inline-block"></span>
-          <span class="w-3 h-3 bg-[#ffe600] border-2 border-black inline-block"></span>
-          <span class="w-3 h-3 bg-[#74ee15] border-2 border-black inline-block"></span>
-          <span class="font-mono font-black text-xs tracking-widest ml-2 uppercase text-black/70">
-            RAWDESK // LIVE TEST BENCH
-          </span>
-        </div>
-        <span class="font-mono text-[10px] font-black bg-black text-[#ffe600] px-2 py-0.5 border border-black">
-          INTERACTIVE ENGINE
-        </span>
-      </div>
-
+    <!-- Interactive Bento Container -->
+    <div class="glass-card rounded-3xl p-6 sm:p-8">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Interactive Timer -->
-        <div class="border-3 border-black bg-[#fdfaf4] p-4 shadow-[3px_3px_0px_#000] flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-mono font-black text-xs uppercase flex items-center gap-1.5">
-              <span id="timer-indicator" class="w-2.5 h-2.5 bg-black inline-block"></span>
-              CHRONO FOCUS
+        
+        <!-- Interactive Timer Card -->
+        <div class="bg-white/90 rounded-2xl p-5 border border-black/[0.06] shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between pb-3 border-b border-black/[0.04]">
+            <span class="text-xs font-bold text-[#1d1d1f] flex items-center gap-1.5">
+              <span id="demo-timer-dot" class="w-2 h-2 rounded-full bg-[#0071e3]"></span>
+              Focus Timer
             </span>
-            <span id="timer-status-badge" class="text-[10px] font-mono font-black bg-black text-white px-2 py-0.5">READY</span>
+            <span id="demo-timer-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0071e3]/10 text-[#0071e3]">
+              READY
+            </span>
           </div>
-          <div class="skeuo-inset bg-[#e5e5dc] p-4 text-center border-3 border-black my-2">
-            <div id="demo-timer-display" class="font-mono font-black text-4xl text-black tracking-widest">25:00</div>
-            <div id="demo-timer-sub" class="text-[9px] font-mono font-black text-black/50 mt-1 uppercase">STANDBY FOR ENGAGEMENT</div>
+
+          <!-- Circular Clock Display -->
+          <div class="my-6 flex flex-col items-center justify-center">
+            <div class="relative w-36 h-36 flex items-center justify-center">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="6" class="text-black/[0.06]" fill="none" />
+                <circle id="demo-timer-ring" cx="50" cy="50" r="44" stroke="currentColor" stroke-width="6" class="text-[#0071e3] transition-all duration-300" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="0" fill="none" />
+              </svg>
+              <div class="absolute flex flex-col items-center">
+                <span id="demo-timer-display" class="font-bold text-3xl text-[#1d1d1f] tracking-tight">25:00</span>
+                <span id="demo-timer-state" class="text-[10px] text-[#86868b] uppercase font-medium">Paused</span>
+              </div>
+            </div>
           </div>
-          <div class="flex gap-2 mt-3">
-            <button id="demo-timer-toggle" class="skeuo-btn flex-1 py-2 text-xs bg-[#ffe600] text-black font-black uppercase">
-              ENGAGE FOCUS
+
+          <div class="flex gap-2">
+            <button id="demo-timer-toggle" class="apple-btn flex-1 py-2.5 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-xs">
+              Start Session
             </button>
-            <button id="demo-timer-reset" class="skeuo-btn px-3 py-2 text-xs bg-white text-black font-black">
-              RESET
+            <button id="demo-timer-reset" class="apple-btn px-4 py-2.5 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] text-[#1d1d1f] text-xs font-semibold">
+              Reset
             </button>
           </div>
         </div>
 
-        <!-- Interactive Directives Manifest -->
-        <div class="border-3 border-black bg-[#fdfaf4] p-4 shadow-[3px_3px_0px_#000] flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-mono font-black text-xs uppercase flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 bg-[#74ee15] border border-black inline-block"></span>
-              DIRECTIVE TASKS
-            </span>
-            <span id="demo-task-count" class="text-[10px] font-mono font-black bg-black text-white px-2 py-0.5">1/3 DONE</span>
+        <!-- Interactive Notes & Vision Card -->
+        <div class="bg-white/90 rounded-2xl p-5 border border-black/[0.06] shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-black/[0.04]">
+              <span class="text-xs font-bold text-[#1d1d1f] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#0071e3]"></span>
+                Notes Canvas
+              </span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/5 text-[#86868b]">
+                2 NOTES
+              </span>
+            </div>
+
+            <!-- Note Tabs -->
+            <div class="flex gap-1.5 my-3">
+              <button onclick="switchNote(1)" id="note-tab-1" class="text-xs font-semibold px-3 py-1 rounded-lg bg-[#0071e3] text-white shadow-xs">
+                Roadmap
+              </button>
+              <button onclick="switchNote(2)" id="note-tab-2" class="text-xs font-medium px-3 py-1 rounded-lg bg-black/[0.04] text-[#86868b] hover:text-[#1d1d1f]">
+                Design System
+              </button>
+            </div>
+
+            <!-- Note Content -->
+            <div class="p-3 rounded-xl bg-black/[0.02] border border-black/[0.04] text-xs space-y-1.5">
+              <p id="note-title" class="font-bold text-[#1d1d1f]">Desk 3.0 Architecture</p>
+              <p id="note-desc" class="text-[#86868b] leading-relaxed">
+                • Ultra-clean Apple-inspired dashboard<br />
+                • In-place grid resizer with zero vacant gaps<br />
+                • 100% local-first privacy
+              </p>
+            </div>
           </div>
-          <div class="space-y-2 my-2">
-            <div onclick="toggleTask(1)" id="task-1" class="p-2 border-2 border-black flex items-center justify-between cursor-pointer text-xs font-mono font-bold bg-[#e5e5dc] text-black/50 line-through">
-              <span>DEPLOY PRODUCTION V2.0</span>
-              <span class="text-[9px] bg-red-200 text-red-900 px-1 border border-black">CRITICAL</span>
-            </div>
-            <div onclick="toggleTask(2)" id="task-2" class="p-2 border-2 border-black flex items-center justify-between cursor-pointer text-xs font-mono font-bold bg-white shadow-[2px_2px_0px_#000]">
-              <span>CALIBRATE 25M SPRINT</span>
-              <span class="text-[9px] bg-yellow-200 text-yellow-900 px-1 border border-black">STANDARD</span>
-            </div>
-            <div onclick="toggleTask(3)" id="task-3" class="p-2 border-2 border-black flex items-center justify-between cursor-pointer text-xs font-mono font-bold bg-white shadow-[2px_2px_0px_#000]">
-              <span>HYDRATION PROTOCOL CHECK</span>
-              <span class="text-[9px] bg-green-200 text-green-900 px-1 border border-black">LOW PRIO</span>
-            </div>
-          </div>
-          <div class="text-[10px] font-mono font-black text-black/50 uppercase mt-3">
-            TAP ITEMS TO TOGGLE RESOLUTION
+
+          <div class="mt-4 pt-3 border-t border-black/[0.04] flex items-center justify-between text-[11px] text-[#86868b]">
+            <span>Attached Image: 1 file</span>
+            <span class="text-[#0071e3] font-medium">Synced Locally</span>
           </div>
         </div>
 
-        <!-- Interactive Photo Reel -->
-        <div class="border-3 border-black bg-[#fdfaf4] p-4 shadow-[3px_3px_0px_#000] flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span class="font-mono font-black text-xs uppercase flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 bg-[#ff5252] border border-black inline-block"></span>
-              REEL // <span id="photo-index-label">1 OF 3</span>
-            </span>
-            <button onclick="cyclePhoto()" class="skeuo-btn p-1.5 bg-[#4deeea] text-black text-xs">
-              CYCLE ↻
-            </button>
-          </div>
-          <div class="border-3 border-black bg-black aspect-[4/3] overflow-hidden relative group">
-            <img id="demo-photo" src="screenshots/rawdesk-brand-toolkit.png" alt="Reel Demo" class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition-all duration-300" />
-            <div class="absolute top-2 left-2 bg-black text-white font-mono text-[9px] font-black px-1.5 py-0.5 border border-white">
-              ISO 400
+        <!-- Interactive Task Reminders Card -->
+        <div class="bg-white/90 rounded-2xl p-5 border border-black/[0.06] shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-black/[0.04]">
+              <span class="text-xs font-bold text-[#1d1d1f] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#34c759]"></span>
+                Task Reminders
+              </span>
+              <span id="demo-task-count" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#34c759]/10 text-[#34c759]">
+                1 of 3 done
+              </span>
+            </div>
+
+            <div class="space-y-2.5 my-3">
+              <div onclick="toggleTask(1)" id="task-item-1" class="p-2.5 rounded-xl border border-black/[0.04] flex items-center justify-between cursor-pointer text-xs transition-all bg-black/[0.02] text-[#86868b] line-through">
+                <span class="font-medium">Deploy RawDesk 3.0 Release</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-red-100 text-red-700 font-semibold">High</span>
+              </div>
+              <div onclick="toggleTask(2)" id="task-item-2" class="p-2.5 rounded-xl border border-black/[0.04] flex items-center justify-between cursor-pointer text-xs transition-all bg-white shadow-xs text-[#1d1d1f]">
+                <span class="font-medium">Test Dynamic Grid Resizer</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-yellow-100 text-yellow-800 font-semibold">Medium</span>
+              </div>
+              <div onclick="toggleTask(3)" id="task-item-3" class="p-2.5 rounded-xl border border-black/[0.04] flex items-center justify-between cursor-pointer text-xs transition-all bg-white shadow-xs text-[#1d1d1f]">
+                <span class="font-medium">Calibrate 25m Focus Ring</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Low</span>
+              </div>
             </div>
           </div>
-          <div class="mt-2 text-[10px] font-mono font-black text-black/50 uppercase">
-            HOVER FOR COLOR REVEAL
+
+          <div class="pt-3 border-t border-black/[0.04] text-[11px] text-[#86868b] flex items-center justify-between">
+            <span>Tap items to toggle</span>
+            <span class="text-[#34c759] font-medium">Auto-Archived</span>
           </div>
         </div>
+
       </div>
     </div>
   </section>
 
   <!-- ARCHITECTURE & TECH SPECS -->
-  <section id="specs" class="py-16 bg-black text-[#ffe600] border-t-4 border-black">
+  <section id="architecture" class="py-20 bg-white border-t border-black/[0.06]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-12">
-        <div class="inline-flex items-center gap-2 px-3 py-1 border-3 border-[#ffe600] bg-[#ffe600] text-black shadow-[3px_3px_0px_#ffe600] mb-4">
-          <span class="font-mono text-[11px] font-black uppercase tracking-wider">Technical Specifications</span>
-        </div>
-        <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-2 text-white">
-          Engineered For <span class="text-[#ffe600]">Pure Reliability.</span>
+      <div class="text-center mb-14">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#0071e3] px-3 py-1 rounded-full bg-[#0071e3]/10">
+          Under the Hood
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1d1d1f] mt-3">
+          Engineered for Performance.
         </h2>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="border-3 border-[#ffe600] bg-black/60 p-5 text-center shadow-[4px_4px_0px_#ffe600]">
-          <div class="font-mono font-black text-3xl sm:text-4xl text-[#ffe600]">React 19</div>
-          <div class="text-xs font-mono font-black text-white/60 mt-1 uppercase">Concurrent Engine</div>
+        <div class="p-6 rounded-2xl bg-[#f5f5f7] text-center border border-black/[0.04]">
+          <div class="text-3xl font-extrabold text-[#1d1d1f]">React 19</div>
+          <div class="text-xs text-[#86868b] font-medium mt-1">Concurrent UI Core</div>
         </div>
-        <div class="border-3 border-[#ffe600] bg-black/60 p-5 text-center shadow-[4px_4px_0px_#ffe600]">
-          <div class="font-mono font-black text-3xl sm:text-4xl text-[#ffe600]">Vite 5</div>
-          <div class="text-xs font-mono font-black text-white/60 mt-1 uppercase">Sub-second HMR</div>
+        <div class="p-6 rounded-2xl bg-[#f5f5f7] text-center border border-black/[0.04]">
+          <div class="text-3xl font-extrabold text-[#1d1d1f]">Vite 5</div>
+          <div class="text-xs text-[#86868b] font-medium mt-1">Sub-second HMR</div>
         </div>
-        <div class="border-3 border-[#ffe600] bg-black/60 p-5 text-center shadow-[4px_4px_0px_#ffe600]">
-          <div class="font-mono font-black text-3xl sm:text-4xl text-[#ffe600]">Electron</div>
-          <div class="text-xs font-mono font-black text-white/60 mt-1 uppercase">Portable Desktop</div>
+        <div class="p-6 rounded-2xl bg-[#f5f5f7] text-center border border-black/[0.04]">
+          <div class="text-3xl font-extrabold text-[#1d1d1f]">Electron 44</div>
+          <div class="text-xs text-[#86868b] font-medium mt-1">Frameless Desktop Runtime</div>
         </div>
-        <div class="border-3 border-[#ffe600] bg-black/60 p-5 text-center shadow-[4px_4px_0px_#ffe600]">
-          <div class="font-mono font-black text-3xl sm:text-4xl text-[#ffe600]">0 KB</div>
-          <div class="text-xs font-mono font-black text-white/60 mt-1 uppercase">Cloud Dependency</div>
-        </div>
-      </div>
-
-      <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div class="border-3 border-white/20 p-5">
-          <h4 class="font-black text-base uppercase text-white mb-2 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 bg-[#4deeea]"></span>
-            Zero Cloud. Zero Tracking.
-          </h4>
-          <p class="text-xs text-white/60 normal-case leading-relaxed">
-            All data stays exclusively in local storage or on your local disk. No login accounts, no third-party analytics, and zero telemetry pings.
-          </p>
-        </div>
-        <div class="border-3 border-white/20 p-5">
-          <h4 class="font-black text-base uppercase text-white mb-2 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 bg-[#74ee15]"></span>
-            Web + Desktop Ready
-          </h4>
-          <p class="text-xs text-white/60 normal-case leading-relaxed">
-            Deploy as a fast web client in modern browsers or run as a standalone portable Windows binary directly from USB flash drives.
-          </p>
-        </div>
-        <div class="border-3 border-white/20 p-5">
-          <h4 class="font-black text-base uppercase text-white mb-2 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 bg-[#ff5252]"></span>
-            4 Industrial Themes
-          </h4>
-          <p class="text-xs text-white/60 normal-case leading-relaxed">
-            Instant switching between Manila Brutal Industrial, Cyberpunk Neon, Toxic Lab, and CAD Blueprint with high-contrast readability.
-          </p>
+        <div class="p-6 rounded-2xl bg-[#f5f5f7] text-center border border-black/[0.04]">
+          <div class="text-3xl font-extrabold text-[#1d1d1f]">0 KB</div>
+          <div class="text-xs text-[#86868b] font-medium mt-1">Cloud Dependencies</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- FINAL CTA BLOCK -->
-  <section class="py-16 sm:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-    <div class="brutal-card bg-[#ffe600] p-8 sm:p-14 border-4 border-black shadow-[8px_8px_0px_#000] relative overflow-hidden">
-      <div class="relative z-10">
-        <h2 class="text-4xl sm:text-6xl font-black uppercase tracking-tight text-black leading-[0.95]">
-          Ready To Take<br/>
-          <span class="bg-black text-[#ffe600] px-3 py-1 inline-block mt-3">Command?</span>
-        </h2>
-        <p class="mt-6 text-base text-black/80 max-w-lg mx-auto">
-          Eliminate cognitive clutter. Replace dozens of scattered browser tabs with one brutally focused workstation.
-        </p>
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <a href="https://github.com/mahadevanpb/RawDesk/releases" class="skeuo-btn bg-black text-[#ffe600] px-8 py-4 text-sm flex items-center gap-3">
-            <span>GET RAWDESK ON GITHUB</span>
-            <span>↗</span>
-          </a>
-        </div>
+  <!-- FINAL CTA -->
+  <section class="py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div class="glass-card rounded-3xl p-10 sm:p-16 relative overflow-hidden">
+      <h2 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#1d1d1f]">
+        Ready to reclaim your focus?
+      </h2>
+      <p class="mt-4 text-base sm:text-lg text-[#86868b] max-w-md mx-auto">
+        Replace dozens of scattered browser tabs with one beautifully focused personal workstation.
+      </p>
+      <div class="mt-8 flex justify-center">
+        <a href="https://github.com/mahadevanpb/RawDesk/releases/tag/v3.0.0" class="apple-btn px-8 py-4 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-semibold shadow-md flex items-center gap-2">
+          <span>Get RawDesk v3.0 for Windows</span>
+          <span>↗</span>
+        </a>
       </div>
     </div>
   </section>
 
   <!-- FOOTER -->
-  <footer class="border-t-4 border-black py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <footer class="border-t border-black/[0.06] py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-8 h-8 bg-black flex items-center justify-center border-2 border-black">
-          <span class="text-[#ffe600] font-black text-sm">⚡</span>
+        <div class="w-7 h-7 rounded-lg bg-[#ffe600] flex items-center justify-center border border-black/10">
+          <span class="text-xs font-bold text-black">⚡</span>
         </div>
-        <span class="font-mono text-xs font-black uppercase tracking-wider">
-          RawDesk // Industrial Dashboard
+        <span class="text-xs font-semibold text-[#1d1d1f]">
+          RawDesk — The Minimalist Personal Dashboard
         </span>
       </div>
 
-      <div class="flex items-center gap-4 font-mono text-[10px] font-black uppercase text-black/60">
-        <span>Offline First</span>
+      <div class="flex items-center gap-4 text-xs text-[#86868b]">
+        <span>100% Local-First</span>
         <span>•</span>
         <span>Zero Telemetry</span>
         <span>•</span>
@@ -557,96 +453,100 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Interactive Pomodoro Timer
+    // Interactive Circular Timer
     let timerSeconds = 25 * 60;
+    const initialSeconds = 25 * 60;
     let timerActive = false;
     let timerInterval = null;
 
-    const timerDisplay = document.getElementById('demo-timer-display');
-    const timerToggleBtn = document.getElementById('demo-timer-toggle');
-    const timerResetBtn = document.getElementById('demo-timer-reset');
-    const timerBadge = document.getElementById('timer-status-badge');
-    const timerSub = document.getElementById('demo-timer-sub');
-    const timerIndicator = document.getElementById('timer-indicator');
+    const display = document.getElementById('demo-timer-display');
+    const ring = document.getElementById('demo-timer-ring');
+    const toggleBtn = document.getElementById('demo-timer-toggle');
+    const resetBtn = document.getElementById('demo-timer-reset');
+    const badge = document.getElementById('demo-timer-badge');
+    const state = document.getElementById('demo-timer-state');
 
-    function renderTimer() {
+    function renderRing() {
       const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
       const s = (timerSeconds % 60).toString().padStart(2, '0');
-      timerDisplay.textContent = `${m}:${s}`;
+      display.textContent = `${m}:${s}`;
+      const circumference = 276;
+      const progress = timerSeconds / initialSeconds;
+      ring.style.strokeDashoffset = circumference * (1 - progress);
     }
 
-    timerToggleBtn.addEventListener('click', () => {
+    toggleBtn.addEventListener('click', () => {
       timerActive = !timerActive;
       if (timerActive) {
-        timerToggleBtn.textContent = 'HALT TIMER';
-        timerToggleBtn.className = 'skeuo-btn flex-1 py-2 text-xs bg-[#ff5252] text-white font-black uppercase';
-        timerBadge.textContent = 'ACTIVE';
-        timerBadge.className = 'text-[10px] font-mono font-black bg-[#ff5252] text-white px-2 py-0.5';
-        timerSub.textContent = 'FOCUS PROTOCOL RUNNING...';
-        timerIndicator.className = 'w-2.5 h-2.5 bg-[#ff5252] animate-ping inline-block';
+        toggleBtn.textContent = 'Pause Session';
+        toggleBtn.className = 'apple-btn flex-1 py-2.5 rounded-xl bg-[#ff9500] hover:bg-[#e08500] text-white text-xs font-semibold shadow-xs';
+        badge.textContent = 'FOCUS ACTIVE';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#ff9500]/10 text-[#ff9500]';
+        state.textContent = 'Running';
         timerInterval = setInterval(() => {
           if (timerSeconds > 0) {
             timerSeconds--;
-            renderTimer();
+            renderRing();
           } else {
             clearInterval(timerInterval);
             timerActive = false;
-            timerToggleBtn.textContent = 'ENGAGE FOCUS';
-            timerToggleBtn.className = 'skeuo-btn flex-1 py-2 text-xs bg-[#ffe600] text-black font-black uppercase';
-            timerBadge.textContent = 'COMPLETED';
-            timerSub.textContent = 'SESSION ARCHIVED';
-            timerIndicator.className = 'w-2.5 h-2.5 bg-black inline-block';
+            toggleBtn.textContent = 'Start Session';
+            toggleBtn.className = 'apple-btn flex-1 py-2.5 rounded-xl bg-[#0071e3] text-white text-xs font-semibold';
+            badge.textContent = 'COMPLETED';
+            state.textContent = 'Archived';
           }
         }, 1000);
       } else {
         clearInterval(timerInterval);
-        timerToggleBtn.textContent = 'ENGAGE FOCUS';
-        timerToggleBtn.className = 'skeuo-btn flex-1 py-2 text-xs bg-[#ffe600] text-black font-black uppercase';
-        timerBadge.textContent = 'PAUSED';
-        timerBadge.className = 'text-[10px] font-mono font-black bg-black text-white px-2 py-0.5';
-        timerSub.textContent = 'FOCUS HALTED';
-        timerIndicator.className = 'w-2.5 h-2.5 bg-black inline-block';
+        toggleBtn.textContent = 'Resume Session';
+        toggleBtn.className = 'apple-btn flex-1 py-2.5 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-xs';
+        badge.textContent = 'PAUSED';
+        state.textContent = 'Paused';
       }
     });
 
-    timerResetBtn.addEventListener('click', () => {
+    resetBtn.addEventListener('click', () => {
       clearInterval(timerInterval);
       timerActive = false;
-      timerSeconds = 25 * 60;
-      renderTimer();
-      timerToggleBtn.textContent = 'ENGAGE FOCUS';
-      timerToggleBtn.className = 'skeuo-btn flex-1 py-2 text-xs bg-[#ffe600] text-black font-black uppercase';
-      timerBadge.textContent = 'READY';
-      timerBadge.className = 'text-[10px] font-mono font-black bg-black text-white px-2 py-0.5';
-      timerSub.textContent = 'STANDBY FOR ENGAGEMENT';
-      timerIndicator.className = 'w-2.5 h-2.5 bg-black inline-block';
+      timerSeconds = initialSeconds;
+      renderRing();
+      toggleBtn.textContent = 'Start Session';
+      toggleBtn.className = 'apple-btn flex-1 py-2.5 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-xs';
+      badge.textContent = 'READY';
+      state.textContent = 'Paused';
     });
 
-    // Interactive Task Checklist
-    const tasksDone = { 1: true, 2: false, 3: false };
-    function toggleTask(id) {
-      tasksDone[id] = !tasksDone[id];
-      const el = document.getElementById(`task-${id}`);
-      if (tasksDone[id]) {
-        el.className = 'p-2 border-2 border-black flex items-center justify-between cursor-pointer text-xs font-mono font-bold bg-[#e5e5dc] text-black/50 line-through';
+    // Notes Switcher
+    const notesData = {
+      1: { title: 'Desk 3.0 Architecture', desc: '• Ultra-clean Apple-inspired dashboard<br/>• In-place grid resizer with zero vacant gaps<br/>• 100% local-first privacy' },
+      2: { title: 'Design System Tokens', desc: '• Cupertino Light (#F5F5F7) & Space Dark (#000000)<br/>• Apple Pacific Blue Accent (#0071E3)<br/>• 24px Frosted backdrop blur' }
+    };
+    function switchNote(id) {
+      document.getElementById('note-title').textContent = notesData[id].title;
+      document.getElementById('note-desc').innerHTML = notesData[id].desc;
+      const tab1 = document.getElementById('note-tab-1');
+      const tab2 = document.getElementById('note-tab-2');
+      if (id === 1) {
+        tab1.className = 'text-xs font-semibold px-3 py-1 rounded-lg bg-[#0071e3] text-white shadow-xs';
+        tab2.className = 'text-xs font-medium px-3 py-1 rounded-lg bg-black/[0.04] text-[#86868b] hover:text-[#1d1d1f]';
       } else {
-        el.className = 'p-2 border-2 border-black flex items-center justify-between cursor-pointer text-xs font-mono font-bold bg-white shadow-[2px_2px_0px_#000]';
+        tab2.className = 'text-xs font-semibold px-3 py-1 rounded-lg bg-[#0071e3] text-white shadow-xs';
+        tab1.className = 'text-xs font-medium px-3 py-1 rounded-lg bg-black/[0.04] text-[#86868b] hover:text-[#1d1d1f]';
       }
-      const count = Object.values(tasksDone).filter(Boolean).length;
-      document.getElementById('demo-task-count').textContent = `${count}/3 DONE`;
     }
 
-    // Interactive Photo Reel
-    const demoPhotos = [
-      'screenshots/rawdesk-brand-toolkit.png',
-      'screenshots/rawdesk-theme-cyberpunk.png',
-      'screenshots/rawdesk-widgets-detail.png'
-    ];
-    let photoIdx = 0;
-    function cyclePhoto() {
-      photoIdx = (photoIdx + 1) % demoPhotos.length;
-      document.getElementById('demo-photo').src = demoPhotos[photoIdx];
-      document.getElementById('photo-index-label').textContent = `${photoIdx + 1} OF ${demoPhotos.length}`;
+    // Tasks Toggle
+    const taskStates = { 1: true, 2: false, 3: false };
+    function toggleTask(id) {
+      taskStates[id] = !taskStates[id];
+      const el = document.getElementById(`task-item-${id}`);
+      if (taskStates[id]) {
+        el.className = 'p-2.5 rounded-xl border border-black/[0.04] flex items-center justify-between cursor-pointer text-xs transition-all bg-black/[0.02] text-[#86868b] line-through';
+      } else {
+        el.className = 'p-2.5 rounded-xl border border-black/[0.04] flex items-center justify-between cursor-pointer text-xs transition-all bg-white shadow-xs text-[#1d1d1f]';
+      }
+      const count = Object.values(taskStates).filter(Boolean).length;
+      document.getElementById('demo-task-count').textContent = `${count} of 3 done`;
     }
   </script>
 </body>

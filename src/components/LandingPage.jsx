@@ -2,29 +2,21 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   ArrowRight,
   Zap,
-  Clock,
   Camera,
   CheckSquare,
-  Headphones,
-  Calendar,
-  LayoutGrid,
   Play,
   Pause,
   RefreshCw,
   Radio,
   Flame,
   ChevronDown,
-  Image,
   Timer,
-  ListChecks,
   Gauge,
   Layers,
   Shield,
   Monitor,
   Mouse,
   Eye,
-  Target,
-  Command,
   Crosshair,
   Box,
   Grid3x3,
@@ -263,24 +255,12 @@ function MiniDashboardPreview() {
   );
 }
 
-/* ─── Stats Counter ─── */
-function StatBlock({ value, label, icon: Icon }) {
-  return (
-    <div className="skeuo-inset bg-white p-4 border-3 border-black text-center">
-      <Icon size={20} className="mx-auto mb-2 text-black stroke-[3]" />
-      <div className="font-mono font-black text-2xl sm:text-3xl text-black">{value}</div>
-      <div className="font-mono text-[10px] font-black uppercase text-black/50 tracking-wider mt-1">{label}</div>
-    </div>
-  );
-}
-
-
 /* ═══════════════════════════════════════════════════════ */
 /*  MAIN LANDING PAGE COMPONENT                           */
 /* ═══════════════════════════════════════════════════════ */
 
 export function LandingPage({ onLaunchDashboard }) {
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState(() => new Date());
 
   useEffect(() => {
     const iv = setInterval(() => setCurrentTime(new Date()), 1000);

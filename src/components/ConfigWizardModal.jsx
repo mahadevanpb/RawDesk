@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
-import { X, Plus, Trash2, Sliders, Check, FolderOpen } from 'lucide-react';
+import { X, Plus, Trash2, Sliders, FolderOpen, User, Image as ImageIcon } from 'lucide-react';
 
-export function ConfigWizardModal({ isOpen, onClose, config, onSave, widgetConfig, onSaveWidgets }) {
-  if (!isOpen) return null;
-
-  const [name, setName] = useState(config.name || '');
-  const [nickname, setNickname] = useState(config.nickname || '');
+function ConfigWizardModalContent({ onClose, config, onSave }) {
+  const [name, setName] = useState(config?.name || '');
+  const [nickname, setNickname] = useState(config?.nickname || '');
   const [images, setImages] = useState(
-    config.images && config.images.length > 0
+    config?.images && config.images.length > 0
       ? [...config.images]
       : [
-          'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=1200&q=80',
-          'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1200&q=80',
           'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1200&q=80',
+          'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
           'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
           'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80'
         ]
@@ -72,224 +70,153 @@ export function ConfigWizardModal({ isOpen, onClose, config, onSave, widgetConfi
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="brutal-card bg-white w-full max-w-2xl max-h-[90vh] flex flex-col justify-between overflow-hidden shadow-[12px_12px_0px_#000]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="bg-white/95 dark:bg-[#1e1e20]/95 backdrop-blur-2xl w-full max-w-2xl max-h-[88vh] rounded-[28px] border border-black/10 dark:border-white/10 shadow-2xl flex flex-col justify-between overflow-hidden transition-all">
         {/* Modal Window Header */}
-        <div className="bg-[#ffe600] p-4 border-b-4 border-black flex items-center justify-between text-black">
-          <div className="flex items-center gap-2 font-mono font-black uppercase text-sm text-black">
-            <Sliders size={18} className="stroke-[3] text-black" />
-            <span className="text-black">SYS_CONFIG_WIZARD // PROTOCOL 01</span>
+        <div className="px-6 py-5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#0071e3]/10 dark:bg-[#0a84ff]/20 text-[#0071e3] dark:text-[#0a84ff] flex items-center justify-center">
+              <Sliders size={18} strokeWidth={2.2} />
+            </div>
+            <div>
+              <h2 className="text-[17px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-tight">
+                Settings
+              </h2>
+              <p className="text-xs text-[#86868b] dark:text-[#a1a1a6]">
+                Personalize your profile and wallpapers
+              </p>
+            </div>
           </div>
           <button
             onClick={onClose}
-            className="skeuo-btn p-1 bg-white text-black hover:bg-[#ff5252] hover:text-white transition-colors"
+            className="w-7 h-7 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-[#1d1d1f] dark:text-[#f5f5f7] flex items-center justify-center transition-colors cursor-pointer"
+            title="Close"
           >
-            <X size={16} className="stroke-[3]" />
+            <X size={15} strokeWidth={2.5} />
           </button>
         </div>
 
-        {/* Modal Scrollable Body */}
-        <div className="p-6 overflow-y-auto space-y-6 font-mono text-black bg-white">
-          {/* Identity Section */}
-          <div className="space-y-4">
-            <div className="text-xs font-black uppercase tracking-wider bg-black text-[#ffe600] px-2 py-1 inline-block border border-black shadow-[2px_2px_0px_#000]">
-              01 // OPERATOR IDENTITY
+        {/* Modal Body */}
+        <div className="p-6 overflow-y-auto space-y-6 flex-1">
+          {/* Section 1: Profile Customization */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <User size={15} className="text-[#0071e3]" />
+              <h3 className="text-sm font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
+                User Profile
+              </h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-black uppercase mb-1.5 text-black tracking-wider">
-                  FULL OPERATOR NAME:
+                <label className="block text-[11px] font-medium text-[#86868b] dark:text-[#a1a1a6] mb-1">
+                  Full Name
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Neo or Operator"
-                  className="w-full bg-[#fdfaf4] border-2 border-black p-2.5 text-xs font-black uppercase text-black shadow-[3px_3px_0px_#000] focus:outline-none placeholder:text-neutral-500"
+                  placeholder="e.g. Alex Rivera"
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 text-[#1d1d1f] dark:text-[#f5f5f7] focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-black uppercase mb-1.5 text-black tracking-wider">
-                  CALLSIGN / NICKNAME:
+                <label className="block text-[11px] font-medium text-[#86868b] dark:text-[#a1a1a6] mb-1">
+                  Station Subtitle
                 </label>
                 <input
                   type="text"
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
-                  placeholder="e.g. Ghost or Navigator"
-                  className="w-full bg-[#fdfaf4] border-2 border-black p-2.5 text-xs font-black uppercase text-black shadow-[3px_3px_0px_#000] focus:outline-none placeholder:text-neutral-500"
+                  placeholder="e.g. Focus"
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 text-[#1d1d1f] dark:text-[#f5f5f7] focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
                 />
               </div>
             </div>
           </div>
 
-          {/* Image Stream Configuration */}
-          <div className="space-y-4 pt-4 border-t-2 border-black">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-black uppercase tracking-wider bg-black text-[#ffe600] px-2 py-1 inline-block border border-black shadow-[2px_2px_0px_#000]">
-                02 // PHOTO WIDGET REEL ({images.length}/10)
-              </div>
+          <div className="h-px bg-black/[0.06] dark:bg-white/[0.08]" />
 
+          {/* Section 2: Photo Reel & Wallpapers */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <ImageIcon size={15} className="text-[#0071e3]" />
+                <h3 className="text-sm font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
+                  Photo Reel & Wallpapers
+                </h3>
+              </div>
               <button
-                type="button"
                 onClick={handleSelectFolder}
-                className="skeuo-btn bg-[#ffe600] text-black text-xs px-2.5 py-1 flex items-center gap-1.5 font-black"
+                className="text-xs font-medium px-3 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/15 transition-colors flex items-center gap-1.5 cursor-pointer"
+                title="Pick local folder of pictures from your PC"
               >
-                <FolderOpen size={14} className="stroke-[3]" />
-                <span>IMPORT DIRECTORY FOLDER</span>
+                <FolderOpen size={13} />
+                <span>Select PC Folder</span>
               </button>
             </div>
 
-            {/* Add Image Input */}
-            <form onSubmit={handleAddImage} className="flex gap-2">
-              <input
-                type="text"
-                value={newImageUrl}
-                onChange={(e) => setNewImageUrl(e.target.value)}
-                placeholder="PASTE IMAGE URL OR LOCAL FILE PATH..."
-                className="w-full bg-[#fdfaf4] border-2 border-black p-2 text-xs font-black uppercase text-black shadow-[3px_3px_0px_#000] focus:outline-none placeholder:text-neutral-500"
-              />
-              <button
-                type="submit"
-                disabled={!newImageUrl.trim() || images.length >= 10}
-                className="skeuo-btn bg-[#4deeea] text-black font-black px-4 text-xs flex items-center gap-1 flex-shrink-0 disabled:opacity-40"
-              >
-                <Plus size={14} className="stroke-[3]" />
-                <span>LOAD</span>
-              </button>
-            </form>
-
-            {/* Image Preview Reel */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-2">
-              {images.map((url, idx) => (
-                <div
-                  key={idx}
-                  className="relative group border-2 border-black bg-black aspect-square overflow-hidden shadow-[3px_3px_0px_#000]"
-                >
+            {/* Current Images Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-3">
+              {images.map((imgUrl, idx) => (
+                <div key={idx} className="relative group/thumb rounded-xl overflow-hidden aspect-video bg-black/10">
                   <img
-                    src={url}
-                    alt={`Reel ${idx + 1}`}
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-200"
+                    src={imgUrl}
+                    alt={`Preview ${idx + 1}`}
+                    className="w-full h-full object-cover"
                   />
-                  <div className="absolute top-1 left-1 bg-black text-white text-[9px] font-black px-1 border border-white">
-                    0{idx + 1}
-                  </div>
                   <button
                     onClick={() => handleRemoveImage(idx)}
-                    title="Remove image"
-                    className="absolute bottom-1 right-1 p-1 bg-[#ff5252] text-white border border-black opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110"
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/90 text-white flex items-center justify-center opacity-0 group-hover/thumb:opacity-100 transition-opacity cursor-pointer shadow-sm"
+                    title="Remove Image"
                   >
-                    <Trash2 size={12} className="stroke-[2.5]" />
+                    <Trash2 size={10} />
                   </button>
                 </div>
               ))}
             </div>
+
+            {/* Add Image by URL form */}
+            <form onSubmit={handleAddImage} className="flex gap-2">
+              <input
+                type="url"
+                value={newImageUrl}
+                onChange={(e) => setNewImageUrl(e.target.value)}
+                placeholder="Paste web image URL (Unsplash, direct link...)"
+                className="flex-1 text-xs px-3.5 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 text-[#1d1d1f] dark:text-[#f5f5f7] focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
+              />
+              <button
+                type="submit"
+                disabled={!newImageUrl.trim() || images.length >= 10}
+                className="px-3.5 py-2 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] disabled:opacity-40 text-white text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer"
+              >
+                <Plus size={13} strokeWidth={2.5} />
+                <span>Add</span>
+              </button>
+            </form>
           </div>
-
-          {/* Widget Layout & Visibility Configuration */}
-          {widgetConfig && onSaveWidgets && (
-            <div className="space-y-4 pt-4 border-t-2 border-black">
-              <div className="flex items-center justify-between">
-                <div className="text-xs font-black uppercase tracking-wider bg-black text-[#ffe600] px-2 py-1 inline-block border border-black shadow-[2px_2px_0px_#000]">
-                  03 // WIDGET MATRIX & VISIBILITY ({widgetConfig.filter(w => w.visible).length}/{widgetConfig.length} ACTIVE)
-                </div>
-                <div className="text-[10px] text-black/60 font-black">
-                  REORDER & TOGGLE VISIBILITY
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                {widgetConfig.map((widget, idx) => (
-                  <div
-                    key={widget.id}
-                    className={`p-3 border-2 border-black flex items-center justify-between transition-all ${
-                      widget.visible
-                        ? 'bg-white shadow-[3px_3px_0px_#000]'
-                        : 'bg-neutral-100 opacity-60'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="checkbox"
-                        checked={widget.visible}
-                        onChange={() => {
-                          const updated = widgetConfig.map(w =>
-                            w.id === widget.id ? { ...w, visible: !w.visible } : w
-                          );
-                          onSaveWidgets(updated);
-                        }}
-                        className="w-4 h-4 accent-black cursor-pointer"
-                        id={`widget-toggle-${widget.id}`}
-                      />
-                      <label htmlFor={`widget-toggle-${widget.id}`} className="cursor-pointer select-none">
-                        <div className="text-xs font-black uppercase tracking-tight text-black">
-                          {widget.title}
-                        </div>
-                        <div className="text-[10px] text-black/60">
-                          {widget.description}
-                        </div>
-                      </label>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() => {
-                          if (idx === 0) return;
-                          const next = [...widgetConfig];
-                          const temp = next[idx - 1];
-                          next[idx - 1] = next[idx];
-                          next[idx] = temp;
-                          onSaveWidgets(next);
-                        }}
-                        className="p-1 border border-black bg-white hover:bg-[#ffe600] disabled:opacity-30 disabled:hover:bg-white text-xs font-black font-mono transition-colors"
-                        title="Move Up"
-                      >
-                        ▲
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === widgetConfig.length - 1}
-                        onClick={() => {
-                          if (idx === widgetConfig.length - 1) return;
-                          const next = [...widgetConfig];
-                          const temp = next[idx + 1];
-                          next[idx + 1] = next[idx];
-                          next[idx] = temp;
-                          onSaveWidgets(next);
-                        }}
-                        className="p-1 border border-black bg-white hover:bg-[#ffe600] disabled:opacity-30 disabled:hover:bg-white text-xs font-black font-mono transition-colors"
-                        title="Move Down"
-                      >
-                        ▼
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Modal Action Controls */}
-        <div className="p-4 bg-[#f4ebd9] border-t-4 border-black flex items-center justify-end gap-3">
+        {/* Modal Window Footer */}
+        <div className="px-6 py-4 bg-black/[0.02] dark:bg-white/[0.02] border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-end gap-2.5">
           <button
             onClick={onClose}
-            className="skeuo-btn bg-white text-black px-5 py-2.5 text-xs cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-[#1d1d1f] dark:text-[#f5f5f7] text-xs font-medium transition-colors cursor-pointer"
           >
-            CLOSE
+            Cancel
           </button>
           <button
             onClick={handleSave}
-            className="skeuo-btn bg-[#ff5252] text-white px-6 py-2.5 text-xs flex items-center gap-2 cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
           >
-            <Check size={16} className="stroke-[3]" />
-            <span>SAVE CONFIGURATION</span>
+            Save Changes
           </button>
         </div>
       </div>
     </div>
   );
+}
+
+export function ConfigWizardModal({ isOpen, onClose, config, onSave }) {
+  if (!isOpen) return null;
+  return <ConfigWizardModalContent onClose={onClose} config={config} onSave={onSave} />;
 }

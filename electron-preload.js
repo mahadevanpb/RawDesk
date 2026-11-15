@@ -13,6 +13,10 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   maximizeToggleWindow: () => ipcRenderer.invoke('window-maximize-toggle'),
   closeWindow: () => ipcRenderer.invoke('window-close'),
   isWindowMaximized: () => ipcRenderer.invoke('window-is-maximized'),
+  setFullScreen: (flag) => ipcRenderer.invoke('window-set-fullscreen', flag),
+  isFullScreen: () => ipcRenderer.invoke('window-is-fullscreen'),
+  scanInstalledApps: () => ipcRenderer.invoke('scan-installed-apps'),
+  browseExeFile: () => ipcRenderer.invoke('browse-exe-file'),
   onMaximizedState: (callback) => {
     const handler = (_event, state) => callback(state);
     ipcRenderer.on('window-maximized-state', handler);
