@@ -1,26 +1,39 @@
-import React, { useState } from 'react';
-import { Plus, Trash2, CheckSquare, Square, Check, Edit2, X, ChevronDown } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Check, Plus, Trash2, Edit2, X, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
+const INITIAL_TODOS = [
+  { id: '1', text: 'Deploy system architecture refactor', completed: false, priority: 'high', due: 'Today' },
+  { id: '2', text: 'Complete 25m deep focus sprint', completed: true, priority: 'medium', due: 'Completed' },
+  { id: '3', text: 'Review component spec & tokens', completed: false, priority: 'low', due: 'Tomorrow' }
+];
+
 const PRIORITIES = {
-  high: { label: 'CRITICAL', bg: 'bg-[#ff5252] text-white', dot: 'bg-[#ff5252]', short: 'CRIT' },
-  medium: { label: 'STANDARD', bg: 'bg-[#ffe600] text-black', dot: 'bg-[#ffe600]', short: 'STD' },
-  low: { label: 'LOW PRIO', bg: 'bg-[#4deeea] text-black', dot: 'bg-[#4deeea]', short: 'LOW' }
+  high: { label: 'High', color: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20', dot: 'bg-rose-500' },
+  medium: { label: 'Medium', color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20', dot: 'bg-amber-500' },
+  low: { label: 'Low', color: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20', dot: 'bg-blue-500' }
 };
 
-export function TodoWidget() {
-  const [todos, setTodos] = useLocalStorage('rawdesk_todos', [
-    { id: '1', text: 'DEPLOY SYSTEM REFACTOR', completed: false, priority: 'high' },
-    { id: '2', text: 'RUN 25M DEEP SPRINT', completed: true, priority: 'medium' },
-    { id: '3', text: 'HYDRATION PROTOCOL CHECK', completed: false, priority: 'low' },
-  ]);
-
+export const TodoWidget = React.memo(function TodoWidget() {
+  const [todos, setTodos] = useLocalStorage('rawdesk_todos_v3', INITIAL_TODOS);
   const [inputText, setInputText] = useState('');
   const [priority, setPriority] = useState('medium');
-  const [isPriorityOpen, setIsPriorityOpen] = useState(false);
   const [filter, setFilter] = useState('all');
   const [editingId, setEditingId] = useState(null);
   const [editingText, setEditingText] = useState('');
+  const [isPriorityOpen, setIsPriorityOpen] = useState(false);
+
+  const priorityRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (priorityRef.current && !priorityRef.current.contains(event.target)) {
+        setIsPriorityOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleAdd = (e) => {
     e.preventDefault();
@@ -28,9 +41,10 @@ export function TodoWidget() {
 
     const newTodo = {
       id: Date.now().toString(),
-      text: inputText.trim().toUpperCase(),
+      text: inputText.trim(),
       completed: false,
       priority,
+      due: 'Today'
     };
 
     setTodos([newTodo, ...todos]);
@@ -49,238 +63,219 @@ export function TodoWidget() {
     setTodos(todos.filter((todo) => todo.id !== id));
   };
 
-  const startEdit = (todo, e) => {
-    e.stopPropagation();
+  const startEditing = (todo) => {
     setEditingId(todo.id);
     setEditingText(todo.text);
   };
 
-  const saveEdit = (id) => {
-    if (!editingText.trim()) return;
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id ? { ...todo, text: editingText.trim().toUpperCase() } : todo
-      )
-    );
+  const saveEditing = (id) => {
+    if (editingText.trim()) {
+      setTodos(
+        todos.map((todo) =>
+          todo.id === id ? { ...todo, text: editingText.trim() } : todo
+        )
+      );
+    }
     setEditingId(null);
-    setEditingText('');
   };
 
-  const cancelEdit = () => {
-    setEditingId(null);
-    setEditingText('');
-  };
+  const completedCount = todos.filter((t) => t.completed).length;
+  const activeCount = todos.length - completedCount;
 
-  const filteredTodos = todos.filter((t) => {
-    if (filter === 'active') return !t.completed;
-    if (filter === 'completed') return t.completed;
+  const filteredTodos = todos.filter((todo) => {
+    if (filter === 'active') return !todo.completed;
+    if (filter === 'completed') return todo.completed;
     return true;
   });
 
-  const completedCount = todos.filter((t) => t.completed).length;
-
   return (
-    <div className="brutal-card bg-white p-6 flex flex-col justify-between h-full">
+    <div className="apple-card p-6 flex flex-col justify-between h-full transition-all">
       <div>
-        {/* Top Header */}
-        <div className="flex items-center justify-between pb-3 border-b-2 border-black">
+        {/* Header Bar */}
+        <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08] mb-4">
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 bg-[#74ee15] border border-black inline-block" />
-            <h2 className="font-mono font-black text-black text-sm tracking-wider uppercase">
-              TASK MANIFEST
+            <CheckCircle2 size={16} className="text-[#0071e3]" />
+            <h2 className="font-semibold text-slate-900 dark:text-white text-sm tracking-tight">
+              Tasks
             </h2>
           </div>
 
-          <div className="font-mono text-xs font-black bg-black text-white px-2 py-0.5 border border-black">
-            {completedCount}/{todos.length} RESOLVED
-          </div>
+          <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-slate-600 dark:text-slate-300">
+            {completedCount} of {todos.length} done
+          </span>
         </div>
 
-        {/* Input Formulation */}
-        <form onSubmit={handleAdd} className="mt-4 flex flex-col gap-2">
-          <div className="flex items-stretch gap-2">
+        {/* Input Add Field */}
+        <form onSubmit={handleAdd} className="flex gap-2 mb-4">
+          <div className="relative flex-1">
             <input
               type="text"
+              placeholder="Add a new task..."
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="INPUT DIRECTIVE..."
-              className="w-full bg-[#fdfaf4] px-3 py-2 text-xs font-mono font-bold text-black uppercase placeholder-black/50 border-2 border-black focus:outline-none shadow-[3px_3px_0px_#000]"
+              className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-black/[0.08] dark:border-white/10 bg-black/[0.02] dark:bg-black/20 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0071e3]/40"
             />
-
-            {/* Custom Neo-Brutalist Priority Dropdown */}
-            <div className="relative flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsPriorityOpen(!isPriorityOpen)}
-                className="h-full bg-white text-xs font-mono font-black px-2.5 py-1.5 border-2 border-black shadow-[3px_3px_0px_#000] cursor-pointer flex items-center gap-1.5 hover:bg-[#f4ebd9] transition-colors"
-                title="Select Priority"
-              >
-                <span className={`w-2.5 h-2.5 rounded-full border border-black ${PRIORITIES[priority]?.dot}`} />
-                <span className="text-black font-black">{PRIORITIES[priority]?.short}</span>
-                <ChevronDown size={13} className={`stroke-[3] text-black transition-transform ${isPriorityOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              {isPriorityOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-32 bg-white border-2 border-black shadow-[4px_4px_0px_#000] z-50 p-1 flex flex-col gap-1">
-                  {Object.entries(PRIORITIES).map(([key, item]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => {
-                        setPriority(key);
-                        setIsPriorityOpen(false);
-                      }}
-                      className={`w-full text-left font-mono font-black text-xs px-2 py-1.5 border border-black flex items-center gap-2 cursor-pointer transition-colors ${
-                        priority === key
-                          ? 'bg-black text-white'
-                          : 'bg-white text-black hover:bg-[#ffe600]'
-                      }`}
-                    >
-                      <span className={`w-2.5 h-2.5 rounded-full border border-black ${item.dot}`} />
-                      <span>{item.short} // {item.label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={!inputText.trim()}
-              className="skeuo-btn bg-[#ff5252] text-white px-4 py-2 disabled:opacity-50 cursor-pointer"
-            >
-              <Plus size={16} className="stroke-[3]" />
-            </button>
           </div>
+
+          {/* Priority Dropdown */}
+          <div className="relative" ref={priorityRef}>
+            <button
+              type="button"
+              onClick={() => setIsPriorityOpen(!isPriorityOpen)}
+              className="h-full px-3 text-xs font-medium rounded-xl border border-black/[0.08] dark:border-white/10 bg-black/[0.02] dark:bg-black/20 flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/10 cursor-pointer"
+            >
+              <span className={`w-2 h-2 rounded-full ${PRIORITIES[priority].dot}`} />
+              <span>{PRIORITIES[priority].label}</span>
+              <ChevronDown size={12} />
+            </button>
+
+            {isPriorityOpen && (
+              <div className="absolute right-0 mt-1 w-32 bg-white dark:bg-[#2c2c2e] border border-black/[0.08] dark:border-white/10 shadow-lg rounded-xl p-1 z-30 animate-in fade-in duration-100">
+                {Object.entries(PRIORITIES).map(([key, val]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => {
+                      setPriority(key);
+                      setIsPriorityOpen(false);
+                    }}
+                    className="w-full text-left text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-2 hover:bg-black/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 font-medium cursor-pointer"
+                  >
+                    <span className={`w-2 h-2 rounded-full ${val.dot}`} />
+                    <span>{val.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            className="px-3.5 py-2 rounded-xl bg-[#0071e3] text-white hover:bg-[#0077ed] transition-colors flex items-center justify-center cursor-pointer shadow-sm active:scale-95"
+            title="Add reminder"
+          >
+            <Plus size={15} strokeWidth={2.5} />
+          </button>
         </form>
 
-        {/* Filter Switcher */}
-        <div className="flex items-center gap-2 my-4">
-          {['all', 'active', 'completed'].map((tab) => (
+        {/* Filter Segmented Control */}
+        <div className="flex p-1 bg-black/[0.04] dark:bg-white/[0.06] rounded-full mb-3 gap-1">
+          {[
+            { id: 'all', label: `All (${todos.length})` },
+            { id: 'active', label: `Active (${activeCount})` },
+            { id: 'completed', label: `Done (${completedCount})` }
+          ].map((f) => (
             <button
-              key={tab}
-              onClick={() => setFilter(tab)}
-              className={`skeuo-btn px-2.5 py-1 text-[11px] font-mono font-black uppercase cursor-pointer ${
-                filter === tab
-                  ? 'bg-black text-white shadow-[0px_0px_0px_#000] translate-x-[1px] translate-y-[1px]'
-                  : 'bg-white text-black hover:bg-[#f4ebd9]'
+              key={f.id}
+              onClick={() => setFilter(f.id)}
+              className={`flex-1 py-1 text-center text-xs font-medium rounded-full transition-all cursor-pointer ${
+                filter === f.id
+                  ? 'bg-white dark:bg-white/20 text-slate-900 dark:text-white shadow-xs font-semibold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              {tab}
+              {f.label}
             </button>
           ))}
         </div>
 
-        {/* Task List */}
-        <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-          {filteredTodos.length === 0 ? (
-            <div className="text-center py-8 font-mono text-xs font-bold text-black/40 border-2 border-dashed border-black/20">
-              NO DIRECTIVES ON QUEUE
-            </div>
-          ) : (
-            filteredTodos.map((todo) => {
-              const pStyle = PRIORITIES[todo.priority] || PRIORITIES.medium;
-              const isEditing = editingId === todo.id;
-
-              return (
-                <div
-                  key={todo.id}
-                  onClick={() => !isEditing && toggleTodo(todo.id)}
-                  className={`p-3 border-2 border-black flex items-start justify-between transition-all cursor-pointer ${
+        {/* Tasks List */}
+        <div className="space-y-1.5 flex-1 max-h-[580px] overflow-y-auto pr-1">
+          {filteredTodos.map((todo) => (
+            <div
+              key={todo.id}
+              className={`p-2.5 rounded-xl border border-black/[0.04] dark:border-white/[0.06] transition-all flex items-center justify-between group ${
+                todo.completed
+                  ? 'bg-black/[0.01] dark:bg-white/[0.01] opacity-60'
+                  : 'bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.03] dark:hover:bg-white/[0.05] shadow-xs'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 flex-1 min-w-0 mr-2">
+                {/* Apple Style Circle Checkbox */}
+                <button
+                  onClick={() => toggleTodo(todo.id)}
+                  className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${
                     todo.completed
-                      ? 'bg-[#e5e5dc] text-black/50'
-                      : 'bg-white shadow-[3px_3px_0px_#000] hover:bg-neutral-50'
+                      ? 'bg-[#0071e3] border-[#0071e3] text-white'
+                      : 'border-slate-300 dark:border-white/30 hover:border-[#0071e3]'
                   }`}
                 >
-                  <div className="flex items-start gap-3 flex-1 min-w-0 pr-2">
+                  {todo.completed && <Check size={11} strokeWidth={3} />}
+                </button>
+
+                {editingId === todo.id ? (
+                  <div className="flex items-center gap-1.5 flex-1">
+                    <input
+                      type="text"
+                      value={editingText}
+                      onChange={(e) => setEditingText(e.target.value)}
+                      className="text-xs px-2 py-1 rounded-lg border border-black/10 dark:border-white/20 bg-white dark:bg-black/30 flex-1 focus:outline-none focus:ring-1 focus:ring-[#0071e3]"
+                      autoFocus
+                    />
                     <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleTodo(todo.id);
-                      }}
-                      className="cursor-pointer text-black mt-0.5 flex-shrink-0"
+                      onClick={() => saveEditing(todo.id)}
+                      className="p-1 text-[#34c759] hover:bg-emerald-50 dark:hover:bg-white/10 rounded cursor-pointer"
                     >
-                      {todo.completed ? (
-                        <CheckSquare size={18} className="stroke-[3]" />
-                      ) : (
-                        <Square size={18} className="stroke-[3]" />
-                      )}
+                      <Check size={12} strokeWidth={2.5} />
                     </button>
-
-                    {isEditing ? (
-                      <div className="flex items-center gap-1.5 w-full" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="text"
-                          value={editingText}
-                          onChange={(e) => setEditingText(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') saveEdit(todo.id);
-                            if (e.key === 'Escape') cancelEdit();
-                          }}
-                          autoFocus
-                          className="w-full bg-white px-2 py-1 text-xs font-mono font-black border-2 border-black focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => saveEdit(todo.id)}
-                          className="p-1 bg-[#74ee15] text-black border border-black hover:bg-[#62cb11]"
-                          title="Save Directive"
-                        >
-                          <Check size={14} className="stroke-[3]" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={cancelEdit}
-                          className="p-1 bg-white text-black border border-black hover:bg-neutral-200"
-                          title="Cancel"
-                        >
-                          <X size={14} className="stroke-[3]" />
-                        </button>
-                      </div>
-                    ) : (
-                      <span className={`font-mono text-xs font-black break-words leading-relaxed select-none ${
-                        todo.completed ? 'line-through text-black/50' : 'text-black'
-                      }`}>
-                        {todo.text}
-                      </span>
-                    )}
+                    <button
+                      onClick={() => setEditingId(null)}
+                      className="p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 rounded cursor-pointer"
+                    >
+                      <X size={12} />
+                    </button>
                   </div>
+                ) : (
+                  <span
+                    onClick={() => toggleTodo(todo.id)}
+                    className={`text-xs cursor-pointer select-none truncate font-medium ${
+                      todo.completed
+                        ? 'line-through text-slate-400 dark:text-slate-500'
+                        : 'text-slate-800 dark:text-slate-200'
+                    }`}
+                  >
+                    {todo.text}
+                  </span>
+                )}
+              </div>
 
-                  {!isEditing && (
-                    <div className="flex items-center gap-1.5 ml-2 flex-shrink-0 mt-0.5">
-                      <span className={`text-[9px] font-mono font-black px-1.5 py-0.5 border border-black ${pStyle.bg}`}>
-                        {pStyle.label}
-                      </span>
+              {/* Actions & Priority Dot */}
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${PRIORITIES[todo.priority]?.color || PRIORITIES.medium.color}`}>
+                  {PRIORITIES[todo.priority]?.label || 'Medium'}
+                </span>
 
-                      <button
-                        type="button"
-                        onClick={(e) => startEdit(todo, e)}
-                        className="p-1 hover:bg-[#ffe600] text-black border border-transparent hover:border-black transition-colors"
-                        title="Edit Directive"
-                      >
-                        <Edit2 size={13} className="stroke-[2.5]" />
-                      </button>
+                <button
+                  onClick={() => startEditing(todo)}
+                  className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-opacity cursor-pointer"
+                  title="Edit"
+                >
+                  <Edit2 size={12} />
+                </button>
+                <button
+                  onClick={() => deleteTodo(todo.id)}
+                  className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-500 transition-opacity cursor-pointer"
+                  title="Delete"
+                >
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            </div>
+          ))}
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteTodo(todo.id);
-                        }}
-                        className="p-1 hover:bg-[#ff5252] hover:text-white border border-transparent hover:border-black transition-colors"
-                        title="Purge Task"
-                      >
-                        <Trash2 size={13} className="stroke-[2.5]" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })
+          {filteredTodos.length === 0 && (
+            <div className="py-6 text-center text-xs text-[#86868b]">
+              No tasks in this category
+            </div>
           )}
         </div>
       </div>
+
+      {/* Footer */}
+      <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[11px] text-[#86868b] dark:text-[#a1a1a6]">
+        <span>To-Do</span>
+        <span>{activeCount} remaining</span>
+      </div>
     </div>
   );
-}
+});

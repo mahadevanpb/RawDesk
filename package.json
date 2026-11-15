@@ -1,7 +1,7 @@
 {
   "name": "rawdesk",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "main": "electron-main.cjs",
   "scripts": {
@@ -35,6 +35,11 @@
       ],
       "icon": "build/icon.ico"
     },
+    "portable": {
+      "artifactName": "${productName} ${version}.${ext}",
+      "unpackDirName": "RawDeskCache",
+      "splashImage": "public/icon.png"
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
@@ -63,6 +68,7 @@
     "autoprefixer": "^10.4.20",
     "electron": "^44.4.1",
     "electron-builder": "^26.15.3",
+    "oxlint": "^1.86.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "vite": "^5.4.11"

@@ -3,6 +3,19 @@ const path = require('path');
 const fs = require('fs');
 const { exec } = require('child_process');
 
+// Hardware acceleration & GPU performance switches for ultra-smooth rendering & 120Hz display sync
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+app.commandLine.appendSwitch('enable-zero-copy');
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('enable-accelerated-2d-canvas');
+app.commandLine.appendSwitch('disable-software-rasterizer');
+
+// Single-instance lock prevents duplicate heavy processes from competing for system resources
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+  app.quit();
+}
+
 let mainWindow;
 
 function getAppIcon() {
@@ -30,23 +43,32 @@ function createWindow() {
     height: 920,
     minWidth: 1000,
     minHeight: 700,
-    title: "RawDesk — Industrial Desktop Dashboard",
+    title: "Desk — Personal Dashboard",
     icon: icon || path.join(__dirname, 'public', 'icon.ico'),
-    backgroundColor: '#f4ebd9',
+    backgroundColor: '#f5f5f7',
+    show: false, // Prevents blank/white window flashing on startup; displays instantly when ready
     autoHideMenuBar: true,
-    frame: false, // Frameless window for custom brutalist titlebar
+    frame: false,
     titleBarStyle: 'hidden',
     webPreferences: {
       preload: path.join(__dirname, 'electron-preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      webSecurity: false // allow local file protocol access for photos
+      webSecurity: false, // allow local file protocol access for photos
+      backgroundThrottling: false, // ensures smooth background playback and timers
+      spellcheck: false // saves CPU and memory
     }
   });
 
   if (icon) {
     mainWindow.setIcon(icon);
   }
+
+  // Smooth, instant window reveal once initial DOM & layout are painted
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show();
+    mainWindow.focus();
+  });
 
   mainWindow.on('maximize', () => {
     mainWindow.webContents.send('window-maximized-state', true);
@@ -63,6 +85,13 @@ function createWindow() {
     });
   }
 }
+
+app.on('second-instance', () => {
+  if (mainWindow) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  }
+});
 
 app.whenReady().then(() => {
   if (process.platform === 'win32') {
@@ -103,6 +132,103 @@ ipcMain.handle('window-close', () => {
 
 ipcMain.handle('window-is-maximized', () => {
   return mainWindow ? mainWindow.isMaximized() : false;
+});
+
+ipcMain.handle('window-set-fullscreen', (event, flag) => {
+  if (mainWindow) {
+    const target = typeof flag === 'boolean' ? flag : !mainWindow.isFullScreen();
+    mainWindow.setFullScreen(target);
+    return target;
+  }
+  return false;
+});
+
+ipcMain.handle('window-is-fullscreen', () => {
+  return mainWindow ? mainWindow.isFullScreen() : false;
+});
+
+// IPC Handler: Browse for an .exe file anywhere on the user's PC
+ipcMain.handle('browse-exe-file', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Select Application Executable (.exe)',
+    properties: ['openFile'],
+    filters: [
+      { name: 'Executable Applications', extensions: ['exe'] },
+      { name: 'All Files', extensions: ['*'] }
+    ]
+  });
+
+  if (result.canceled || result.filePaths.length === 0) {
+    return { canceled: true };
+  }
+
+  const selectedPath = result.filePaths[0];
+  const appName = path.basename(selectedPath, path.extname(selectedPath));
+  return {
+    canceled: false,
+    name: appName,
+    path: selectedPath
+  };
+});
+
+// IPC Handler: Scan user's PC for installed applications (Start Menu, Program Files, Desktop)
+ipcMain.handle('scan-installed-apps', async () => {
+  try {
+    const scanDirs = [
+      path.join(process.env.PROGRAMDATA || 'C:\\ProgramData', 'Microsoft\\Windows\\Start Menu\\Programs'),
+      path.join(process.env.APPDATA || '', 'Microsoft\\Windows\\Start Menu\\Programs'),
+      path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop'),
+      path.join(process.env.USERPROFILE || '', 'Desktop')
+    ];
+
+    const results = [];
+    function walk(dir) {
+      if (!fs.existsSync(dir)) return;
+      try {
+        const entries = fs.readdirSync(dir, { withFileTypes: true });
+        for (const entry of entries) {
+          const fullPath = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            walk(fullPath);
+          } else if (entry.isFile()) {
+            const ext = path.extname(entry.name).toLowerCase();
+            if (ext === '.lnk' || ext === '.exe') {
+              const base = path.basename(entry.name, ext);
+              if (!/uninstall|remove|help|readme|documentation|license|install/i.test(base)) {
+                results.push({
+                  name: base,
+                  path: fullPath,
+                  type: ext === '.lnk' ? 'shortcut' : 'executable'
+                });
+              }
+            }
+          }
+        }
+      } catch {}
+    }
+
+    for (const d of scanDirs) {
+      walk(d);
+    }
+
+    // Deduplicate by lowercase application name
+    const appMap = new Map();
+    for (const item of results) {
+      const key = item.name.trim().toLowerCase();
+      if (!appMap.has(key)) {
+        appMap.set(key, item);
+      }
+    }
+
+    const sortedApps = Array.from(appMap.values()).sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+    );
+
+    return { success: true, apps: sortedApps };
+  } catch (err) {
+    console.error('Error scanning installed apps:', err);
+    return { success: false, error: err.message, apps: [] };
+  }
 });
 
 // IPC Handler: Select local directory for photos
@@ -239,20 +365,45 @@ Function Await($WinRtTask, $ResultType) {
     $netTask.Result
 }
 [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime] | Out-Null
-$asyncOp = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()
-$mgr = Await $asyncOp ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+$mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
 if ($mgr) {
-    $session = $mgr.GetCurrentSession()
-    if ($session) {
-        $props = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
-        $timeline = $session.GetTimelineProperties()
-        $playback = $session.GetPlaybackInfo()
-        $title = if ($props -and $props.Title) { $props.Title.Replace('\\','\\\\').Replace('"','\\"') } else { '' }
-        $artist = if ($props -and $props.Artist) { $props.Artist.Replace('\\','\\\\').Replace('"','\\"') } else { '' }
+    $sessions = $mgr.GetSessions()
+    $chosenSession = $null
+    foreach ($s in $sessions) {
+        $p = $s.GetPlaybackInfo()
+        if ($p -and $p.PlaybackStatus.ToString() -eq 'Playing') {
+            $chosenSession = $s
+            break
+        }
+    }
+    if (-not $chosenSession) {
+        $chosenSession = $mgr.GetCurrentSession()
+    }
+    if (-not $chosenSession -and $sessions.Count -gt 0) {
+        $chosenSession = $sessions[0]
+    }
+    if ($chosenSession) {
+        $props = Await ($chosenSession.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+        $timeline = $chosenSession.GetTimelineProperties()
+        $playback = $chosenSession.GetPlaybackInfo()
+        
+        $title = if ($props -and $props.Title) { $props.Title } else { '' }
+        $artist = if ($props -and $props.Artist) { $props.Artist } else { '' }
+        $app = if ($chosenSession.SourceAppUserModelId) { $chosenSession.SourceAppUserModelId } else { 'Media' }
         $status = if ($playback) { $playback.PlaybackStatus.ToString() } else { 'Unknown' }
         $pos = if ($timeline) { [Math]::Round($timeline.Position.TotalSeconds, 1) } else { 0 }
         $dur = if ($timeline) { [Math]::Round($timeline.EndTime.TotalSeconds, 1) } else { 0 }
-        Write-Output ('JSON:{"hasMedia":true,"title":"' + $title + '","artist":"' + $artist + '","status":"' + $status + '","position":' + $pos + ',"duration":' + $dur + '}')
+        
+        $obj = @{
+            hasMedia = [bool]($title.Length -gt 0 -or $status -eq 'Playing')
+            title = $title
+            artist = $artist
+            sourceApp = $app
+            status = $status
+            position = $pos
+            duration = $dur
+        }
+        Write-Output ('JSON:' + ($obj | ConvertTo-Json -Compress))
     } else {
         Write-Output 'JSON:{"hasMedia":false}'
     }
@@ -262,25 +413,41 @@ if ($mgr) {
 `;
 const ENCODED_MEDIA_PROBE = Buffer.from(MEDIA_PROBE_SCRIPT, 'utf16le').toString('base64');
 
+// State cache & mutex for system media queries to eliminate CPU spikes and avoid overlapping PowerShell processes
+let cachedMediaInfo = { hasMedia: false };
+let lastMediaCheckTime = 0;
+let isMediaProbeActive = false;
+
 // IPC Handler: Query current playing song & timeline from Windows System Media Transport Controls
 ipcMain.handle('get-media-info', async () => {
   if (process.platform === 'win32') {
+    const now = Date.now();
+    // Return cached info if queried within last 2000ms or if a probe is already actively running
+    if (now - lastMediaCheckTime < 2000 || isMediaProbeActive) {
+      return cachedMediaInfo;
+    }
+
+    isMediaProbeActive = true;
+    lastMediaCheckTime = now;
+
     return new Promise((resolve) => {
-      exec(`powershell -NoProfile -NonInteractive -EncodedCommand ${ENCODED_MEDIA_PROBE}`, (err, stdout) => {
+      exec(`powershell -NoProfile -NonInteractive -EncodedCommand ${ENCODED_MEDIA_PROBE}`, { timeout: 2200 }, (err, stdout) => {
+        isMediaProbeActive = false;
         if (err || !stdout) {
-          resolve({ hasMedia: false });
+          resolve(cachedMediaInfo);
           return;
         }
         const jsonMatch = stdout.match(/JSON:(\{.*\})/);
         if (jsonMatch && jsonMatch[1]) {
           try {
             const data = JSON.parse(jsonMatch[1]);
+            cachedMediaInfo = data;
             resolve(data);
-          } catch (e) {
-            resolve({ hasMedia: false });
+          } catch {
+            resolve(cachedMediaInfo);
           }
         } else {
-          resolve({ hasMedia: false });
+          resolve(cachedMediaInfo);
         }
       });
     });
@@ -326,7 +493,7 @@ Write-Output 'JSON:{"seekSuccess":false}'
           try {
             const data = JSON.parse(jsonMatch[1]);
             resolve(data);
-          } catch (e) {
+          } catch {
             resolve({ success: false });
           }
         } else {
@@ -338,25 +505,48 @@ Write-Output 'JSON:{"seekSuccess":false}'
   return { success: false };
 });
 
-// IPC Handler: Launch desktop applications by app protocol, executable name, or shell link
-ipcMain.handle('launch-app', async (event, { protocol, command, fallbackUrl }) => {
+// IPC Handler: Launch desktop applications by app protocol, executable path, or shell link
+ipcMain.handle('launch-app', async (event, { protocol, command, path: targetPath, fallbackUrl }) => {
   if (process.platform === 'win32') {
-    // 1. Try launching protocol if given (e.g. notion://, figma://, vscode://)
+    // 1. If explicit file path is provided (e.g. .exe or .lnk chosen from scan or file picker)
+    if (targetPath) {
+      try {
+        const err = await shell.openPath(targetPath);
+        if (!err) {
+          return { success: true, launched: 'path' };
+        }
+      } catch {}
+
+      // Fallback to start command for path
+      return new Promise((resolve) => {
+        exec(`start "" "${targetPath}"`, (err) => {
+          if (!err) {
+            resolve({ success: true, launched: 'exec-path' });
+          } else if (fallbackUrl) {
+            shell.openExternal(fallbackUrl);
+            resolve({ success: true, launched: 'fallback-url' });
+          } else {
+            resolve({ success: false, error: err?.message });
+          }
+        });
+      });
+    }
+
+    // 2. Try launching protocol if given (e.g. notion://, figma://, vscode://)
     if (protocol) {
       try {
         await shell.openExternal(protocol);
         return { success: true, launched: 'protocol' };
-      } catch (e) {}
+      } catch {}
     }
 
-    // 2. Try launching executable / command if specified
+    // 3. Try launching executable / command if specified
     if (command) {
       return new Promise((resolve) => {
         exec(`start "" ${command}`, async (err) => {
           if (!err) {
             resolve({ success: true, launched: 'command' });
           } else if (fallbackUrl) {
-            // Fallback to web link
             await shell.openExternal(fallbackUrl);
             resolve({ success: true, launched: 'fallback-url' });
           } else {

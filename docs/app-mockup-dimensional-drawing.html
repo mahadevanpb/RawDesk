@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Productivity Workspace · Interactive Desktop App Mockup</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --f-sans: 'Arimo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  body {
+    font-family: var(--f-sans);
+    background-color: #f8fafc;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+  }
+  .mono { font-family: var(--f-mono); }
+
+  /* Redline Mode Visuals */
+  .redline-active [data-slot] {
+    position: relative;
+    outline: 1.5px dashed rgba(2, 132, 199, 0.65) !important;
+    outline-offset: -1px;
+  }
+  .redline-active [data-slot]::after {
+    content: attr(data-slot);
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    font-family: var(--f-mono);
+    font-size: 9px;
+    line-height: 1;
+    font-weight: 600;
+    padding: 2px 4px;
+    background: rgba(2, 132, 199, 0.9);
+    color: #ffffff;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 50;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .redline-active [data-dim] {
+    position: relative;
+  }
+  .redline-active [data-dim]::before {
+    content: attr(data-dim);
+    position: absolute;
+    bottom: 2px;
+    left: 2px;
+    font-family: var(--f-mono);
+    font-size: 9px;
+    line-height: 1;
+    font-weight: 600;
+    padding: 2px 4px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #38bdf8;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 50;
+    letter-spacing: 0.04em;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+</style>
+</head>
+<body class="antialiased min-h-screen p-3 md:p-6 flex flex-col items-center">
+
+  <!-- Top Controller Bar -->
+  <header class="w-full max-w-6xl mb-4 bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-xs">PW</span>
+        <h1 class="text-base font-bold text-slate-900 tracking-tight">Desktop Productivity Workspace</h1>
+        <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-100">Universal Design</span>
+      </div>
+      <p class="text-xs text-slate-500 mt-0.5">Simple, intuitive, and welcoming for anyone on Windows or Mac</p>
+    </div>
+
+    <!-- Controls & Toggles -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <!-- OS Platform Switcher -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-medium">
+        <button id="btn-mac" onclick="setOS('mac')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all bg-white text-slate-900 shadow-sm font-semibold">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 3.5c.61-.75 1.04-1.8 0.92-2.85-.92.05-2.02.63-2.67 1.39-.58.67-.99 1.74-.86 2.76 1.03.08 2.06-.52 2.61-1.3"/></svg>
+          macOS
+        </button>
+        <button id="btn-win" onclick="setOS('win')" class="px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 hover:text-slate-900">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.801"/></svg>
+          Windows 11
+        </button>
+      </div>
+
+      <!-- Redline Mode Button -->
+      <button id="btn-redline" onclick="toggleRedline()" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100 flex items-center gap-1.5 transition-all shadow-xs">
+        <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+        <span id="redline-status">📐 Dimensional Redline: OFF</span>
+      </button>
+
+      <!-- View Blueprint Link -->
+      <a href="desktop-app-dimensional-drawing.html" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition-all">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Blueprint Sheet
+      </a>
+    </div>
+  </header>
+
+  <!-- Desktop App Mockup Window Container -->
+  <main id="app-window" class="w-full max-w-6xl bg-white border border-slate-200 shadow-xl transition-all duration-300 overflow-hidden flex flex-col" style="border-radius: 12px; height: 740px;" data-slot="CONTAINER · W=1200 H=780" data-dim="R1=12px">
+    
+    <!-- Titlebar & Navigation Header -->
+    <div id="titlebar" class="h-11 bg-white border-b border-slate-200/90 px-3.5 flex items-center justify-between select-none relative z-20" data-slot="HEADER BAR · H1=44px" data-dim="H1=44">
+      
+      <!-- Left side: macOS Traffic Lights (or Sidebar Toggle & Workspace) -->
+      <div class="flex items-center gap-3">
+        <!-- macOS traffic lights -->
+        <div id="mac-controls" class="flex items-center gap-2" data-slot="TRAFFIC LIGHTS" data-dim="Z3=12 STL=20">
+          <span class="w-3 h-3 rounded-full bg-[#ff5f57] border border-[#e0443e] cursor-pointer shadow-xs hover:brightness-95"></span>
+          <span class="w-3 h-3 rounded-full bg-[#febc2e] border border-[#d89e24] cursor-pointer shadow-xs hover:brightness-95"></span>
+          <span class="w-3 h-3 rounded-full bg-[#28c840] border border-[#1aab29] cursor-pointer shadow-xs hover:brightness-95"></span>
+        </div>
+
+        <!-- Sidebar Collapse Toggle Button -->
+        <button onclick="toggleSidebar()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors ml-1" title="Toggle Sidebar (Cmd/Ctrl + B)" data-slot="HUG · Z2=28">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16"/></svg>
+        </button>
+
+        <!-- Current Workspace Dropdown -->
+        <div class="flex items-center gap-2 text-xs font-semibold text-slate-800 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer transition-colors" data-slot="FLEX · WORKSPACE">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          <span>My Daily Workspace</span>
+          <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </div>
+
+      <!-- Center: Universal Search Bar -->
+      <div class="flex-1 max-w-md mx-4" data-slot="FLEX · SEARCH" data-dim="H5=32 R3=8">
+        <div class="relative flex items-center group cursor-pointer">
+          <svg class="w-3.5 h-3.5 absolute left-3 text-slate-400 group-hover:text-slate-600 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" placeholder="Search tasks, notes, or press ⌘K for shortcuts..." readonly class="w-full h-8 pl-8 pr-16 bg-slate-50/80 border border-slate-200 rounded-lg text-xs text-slate-700 placeholder-slate-400 cursor-pointer shadow-2xs group-hover:bg-white group-hover:border-slate-300 transition-all focus:outline-none">
+          <kbd id="search-shortcut" class="absolute right-2 px-1.5 py-0.5 text-[10px] mono font-semibold text-slate-500 bg-white border border-slate-200 rounded shadow-2xs">⌘K</kbd>
+        </div>
+      </div>
+
+      <!-- Right side: Notifications, Help + Windows Window Controls -->
+      <div class="flex items-center gap-1.5">
+        <button class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors relative" title="Notifications" data-slot="HUG · ACTION">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
+        </button>
+
+        <button class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors" title="Settings" data-slot="HUG · ACTION">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+
+        <!-- Windows Window Controls (Min, Max, Close) -->
+        <div id="win-controls" class="hidden items-center ml-2 -mr-3.5 h-11" data-slot="WIN CONTROLS" data-dim="W2=46 H1=44">
+          <button class="w-11 h-11 flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors" title="Minimize">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="M2 8h12v1H2z"/></svg>
+          </button>
+          <button class="w-11 h-11 flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors" title="Maximize">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="10" height="10"/></svg>
+          </button>
+          <button class="w-11 h-11 flex items-center justify-center text-slate-600 hover:bg-rose-600 hover:text-white transition-colors" title="Close">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 3l10 10M13 3L3 13"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area: Sidebar + Dashboard Canvas -->
+    <div class="flex-1 flex overflow-hidden">
+      
+      <!-- Navigation Sidebar (W1 = 240px) -->
+      <aside id="sidebar" class="w-60 bg-slate-50/70 border-r border-slate-200/90 flex flex-col justify-between transition-all duration-300 shrink-0 select-none" data-slot="SIDEBAR · W1=240px" data-dim="W1=240 S1=16">
+        
+        <!-- Navigation Groups -->
+        <div class="p-3 space-y-4">
+          <!-- Primary Navigation -->
+          <div>
+            <div class="text-[10px] font-bold tracking-wider text-slate-400 uppercase px-2 mb-1.5 mono">Navigation</div>
+            <nav class="space-y-0.5">
+              <a href="#" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 shadow-2xs" data-slot="NAV ITEM · ACTIVE" data-dim="H4=32">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                  <span>Today</span>
+                </div>
+                <span id="sidebar-today-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-bold">3</span>
+              </a>
+
+              <a href="#" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors" data-slot="NAV ITEM">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>Focus Timer</span>
+                </div>
+                <span class="text-[10px] font-mono text-slate-400">25m</span>
+              </a>
+
+              <a href="#" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors" data-slot="NAV ITEM">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                  <span>All Tasks</span>
+                </div>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">8</span>
+              </a>
+
+              <a href="#" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors" data-slot="NAV ITEM">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  <span>Quick Notes</span>
+                </div>
+              </a>
+
+              <a href="#" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors" data-slot="NAV ITEM">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <span>Weekly Summary</span>
+                </div>
+              </a>
+            </nav>
+          </div>
+
+          <!-- Projects / Lists -->
+          <div>
+            <div class="flex items-center justify-between px-2 mb-1.5">
+              <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase mono">Projects</span>
+              <button class="text-slate-400 hover:text-slate-700 text-xs font-bold">+</button>
+            </div>
+            <nav class="space-y-0.5">
+              <a href="#" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span>App Redesign</span>
+                </div>
+                <span class="text-[10px] text-slate-400">4</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>Personal Goals</span>
+                </div>
+                <span class="text-[10px] text-slate-400">2</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <span>Reading &amp; Learning</span>
+                </div>
+                <span class="text-[10px] text-slate-400">1</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+
+        <!-- Sidebar Footer: User Profile & Local Privacy -->
+        <div class="p-3 border-t border-slate-200/90 bg-white" data-slot="USER PROFILE" data-dim="H4=36 S6=4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">M</div>
+              <div>
+                <div class="text-xs font-bold text-slate-800">Mahadevan</div>
+                <div class="text-[10px] text-emerald-600 font-medium flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Private &amp; Offline
+                </div>
+              </div>
+            </div>
+            <span class="text-slate-300 text-xs">🔒</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Dashboard Canvas (Scrollable) -->
+      <section class="flex-1 overflow-y-auto bg-slate-50/60 p-4 md:p-6" data-slot="MAIN CANVAS · FLEX" data-dim="S1=16 S3=12">
+        
+        <!-- Welcome Greeting Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5" data-slot="VIEWBAR · H2=40px">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight">Good morning, Mahadevan ☀️</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Saturday, November 7 · You have <span id="tasks-remaining-badge" class="font-semibold text-slate-700">3 tasks</span> scheduled for today.</p>
+          </div>
+          
+          <!-- Quick Actions -->
+          <div class="flex items-center gap-2">
+            <button onclick="document.getElementById('new-task-input').focus()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors shadow-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>New Task</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bento Grid Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" data-dim="S3=12">
+          
+          <!-- Card 1: Focus Timer (1 Col Span) -->
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between" data-slot="FOCUS TIMER · 1-COL" data-dim="R2=10 H3=40 S2=14">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </div>
+                  <span class="text-xs font-bold text-slate-800">Focus Timer</span>
+                </div>
+                <span id="timer-status" class="text-[10px] mono font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100">READY</span>
+              </div>
+
+              <!-- Big Clean Timer Display -->
+              <div class="py-5 text-center bg-slate-50/70 rounded-xl my-3 border border-slate-100/90" data-slot="TIMER WELL · S6=4" data-dim="R5=5">
+                <div id="timer-display" class="text-4xl font-extrabold text-slate-900 mono tracking-tight">25:00</div>
+                <div id="timer-subtext" class="text-[11px] text-slate-500 font-medium mt-1">Pomodoro Session · 25 min</div>
+              </div>
+
+              <!-- Friendly Preset Chips -->
+              <div class="flex items-center justify-center gap-1.5 mb-3">
+                <button onclick="setTimerPreset(25, 'Pomodoro Session · 25 min')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors">25m Focus</button>
+                <button onclick="setTimerPreset(5, 'Short Break · 5 min')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">5m Break</button>
+                <button onclick="setTimerPreset(15, 'Long Break · 15 min')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">15m Break</button>
+              </div>
+            </div>
+
+            <!-- Start / Reset Buttons -->
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+              <button id="btn-timer-toggle" onclick="toggleTimer()" class="w-full py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700 transition-colors shadow-2xs flex items-center justify-center gap-1.5">
+                <svg id="timer-icon" class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="timer-btn-text">Start Focus</span>
+              </button>
+              <button onclick="resetTimer()" class="w-full py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition-colors">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 2: Today's Tasks (2 Cols Span) -->
+          <div class="md:col-span-2 bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between" data-slot="TASK LIST · 2-COL" data-dim="R2=10 H3=40 S2=14">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </div>
+                  <span class="text-xs font-bold text-slate-800">Today's Tasks</span>
+                  <span id="task-badge" class="text-[10px] mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">3 remaining</span>
+                </div>
+                <span class="text-xs text-slate-400">Click to complete</span>
+              </div>
+
+              <!-- Quick Add Task Input -->
+              <div class="mt-3 mb-2 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-blue-400 focus-within:bg-white transition-all shadow-2xs">
+                <span class="text-slate-400 text-sm">+</span>
+                <input id="new-task-input" onkeydown="handleTaskInput(event)" type="text" placeholder="Add a new task and press Enter..." class="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none">
+                <button onclick="addTaskFromInput()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 shrink-0">Add</button>
+              </div>
+
+              <!-- Task List Items -->
+              <div id="tasks-container" class="space-y-1.5 my-2">
+                <div class="task-item flex items-center justify-between p-2 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-slate-200 transition-colors cursor-pointer" onclick="toggleTask(this)" data-slot="TASK ROW" data-dim="H4=32">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" class="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer pointer-events-none">
+                    <span class="task-text text-xs font-medium text-slate-800">Review new application design mockup with team</span>
+                  </div>
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">Work</span>
+                </div>
+
+                <div class="task-item flex items-center justify-between p-2 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-slate-200 transition-colors cursor-pointer" onclick="toggleTask(this)" data-slot="TASK ROW">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" class="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer pointer-events-none">
+                    <span class="task-text text-xs font-medium text-slate-800">Verify Windows titlebar and macOS traffic lights alignment</span>
+                  </div>
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-100">Design</span>
+                </div>
+
+                <div class="task-item flex items-center justify-between p-2 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-slate-200 transition-colors cursor-pointer" onclick="toggleTask(this)" data-slot="TASK ROW">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" class="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer pointer-events-none">
+                    <span class="task-text text-xs font-medium text-slate-800">Organize sprint priorities and weekly schedule</span>
+                  </div>
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-100">Planning</span>
+                </div>
+
+                <div class="task-item is-done flex items-center justify-between p-2 rounded-xl bg-slate-50/40 border border-slate-100 hover:border-slate-200 transition-colors cursor-pointer" onclick="toggleTask(this)" data-slot="TASK ROW">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" checked class="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer pointer-events-none">
+                    <span class="task-text text-xs font-medium text-slate-400 line-through">Clean up workspace and review morning emails</span>
+                  </div>
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100">Completed</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Task Hint -->
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>All changes automatically saved locally</span>
+              <a href="#" class="text-blue-600 font-semibold hover:underline">View All Tasks →</a>
+            </div>
+          </div>
+
+          <!-- Card 3: Quick Notes & Thoughts (1 Col Span) -->
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between" data-slot="QUICK NOTES · 1-COL" data-dim="R2=10 H3=40">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 h-6 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </div>
+                  <span class="text-xs font-bold text-slate-800">Quick Notes</span>
+                </div>
+                <span class="text-[10px] text-slate-400 font-medium">Auto-saved</span>
+              </div>
+
+              <!-- Scratchpad Area -->
+              <textarea placeholder="Jot down quick thoughts, ideas, or meeting notes here..." class="w-full h-32 p-3 bg-amber-50/40 border border-amber-200/60 rounded-xl text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-amber-300 resize-none leading-relaxed" data-slot="TEXTAREA WELL" data-dim="R5=5">• Keep the interface welcoming and approachable for everyone.
+• Test the layout on both Windows 11 and macOS monitors.
+• Next milestone: integrate with user's local notes.</textarea>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+              <span>Markdown supported</span>
+              <button class="text-xs text-amber-700 font-semibold hover:underline">Clear</button>
+            </div>
+          </div>
+
+          <!-- Card 4: Weekly Progress & Habits (2 Cols Span) -->
+          <div class="md:col-span-2 bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between" data-slot="PROGRESS · 2-COL" data-dim="R2=10 H3=40">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  </div>
+                  <span class="text-xs font-bold text-slate-800">Weekly Progress</span>
+                </div>
+                <div class="text-xs font-bold text-blue-600">3.5 hrs focused today · 4 tasks done</div>
+              </div>
+
+              <!-- Bar Chart Visual (Clean & Friendly) -->
+              <div class="flex items-end justify-between gap-3 h-28 pt-4 px-3 bg-slate-50/70 rounded-xl border border-slate-100" data-slot="PROGRESS CHART" data-dim="R5=5">
+                <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full max-w-[28px] bg-blue-200 rounded-t-md hover:bg-blue-300 transition-all" style="height: 40%;" title="Mon: 2.0 hrs"></div>
+                  <span class="text-[10px] text-slate-400 font-medium">Mon</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full max-w-[28px] bg-blue-200 rounded-t-md hover:bg-blue-300 transition-all" style="height: 60%;" title="Tue: 3.0 hrs"></div>
+                  <span class="text-[10px] text-slate-400 font-medium">Tue</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full max-w-[28px] bg-blue-300 rounded-t-md hover:bg-blue-400 transition-all" style="height: 50%;" title="Wed: 2.5 hrs"></div>
+                  <span class="text-[10px] text-slate-400 font-medium">Wed</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full max-w-[28px] bg-blue-400 rounded-t-md hover:bg-blue-500 transition-all" style="height: 75%;" title="Thu: 3.8 hrs"></div>
+                  <span class="text-[10px] text-slate-400 font-medium">Thu</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full max-w-[28px] bg-blue-400 rounded-t-md hover:bg-blue-500 transition-all" style="height: 70%;" title="Fri: 3.5 hrs"></div>
+                  <span class="text-[10px] text-slate-400 font-medium">Fri</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full max-w-[28px] bg-blue-600 rounded-t-md relative hover:bg-blue-700 transition-all" style="height: 85%;" title="Today: 4.2 hrs">
+                    <span class="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] mono font-bold text-blue-600">Today</span>
+                  </div>
+                  <span class="text-[10px] text-blue-700 font-bold">Sat</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full max-w-[28px] bg-slate-200 rounded-t-md" style="height: 15%;" title="Sun: Rest"></div>
+                  <span class="text-[10px] text-slate-400 font-medium">Sun</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Weekly Metrics Summary -->
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span>Total this week: <strong class="text-slate-800">19.0 hrs</strong></span>
+              <span>Weekly Goal: <strong class="text-slate-800">20.0 hrs</strong> (95%)</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Interactive Inspector Status Bar -->
+  <footer class="w-full max-w-6xl mt-4 bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between text-xs text-slate-600 gap-4">
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+        <span class="font-bold text-slate-800">Design System Dimensions:</span>
+        <span class="mono text-slate-500">W:1200 · W1:240 · H1:44 · S1:16 · S2:14 · R2:10</span>
+      </div>
+      <div class="hidden md:flex items-center gap-2 text-slate-300">|</div>
+      <div class="hidden md:flex items-center gap-1.5">
+        <span class="font-semibold text-slate-700">Active OS Mode:</span>
+        <span id="radius-indicator" class="mono text-blue-600 font-bold">R1M = 12px (macOS)</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="text-slate-500">Designed for everyone:</span>
+      <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium text-xs">Windows 11 &amp; macOS ready</span>
+    </div>
+  </footer>
+
+  <script>
+    let currentOS = 'mac';
+    let redline = false;
+    let sidebarOpen = true;
+
+    // Timer State
+    let timerSeconds = 25 * 60;
+    let timerRunning = false;
+    let timerInterval = null;
+
+    function setOS(os) {
+      currentOS = os;
+      const appWin = document.getElementById('app-window');
+      const macControls = document.getElementById('mac-controls');
+      const winControls = document.getElementById('win-controls');
+      const btnMac = document.getElementById('btn-mac');
+      const btnWin = document.getElementById('btn-win');
+      const shortcut = document.getElementById('search-shortcut');
+      const radiusIndicator = document.getElementById('radius-indicator');
+
+      if (os === 'mac') {
+        appWin.style.borderRadius = '12px';
+        macControls.classList.remove('hidden');
+        winControls.classList.add('hidden');
+        winControls.classList.remove('flex');
+        btnMac.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all bg-white text-slate-900 shadow-sm font-semibold';
+        btnWin.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 hover:text-slate-900';
+        shortcut.textContent = '⌘K';
+        radiusIndicator.textContent = 'R1M = 12px (macOS)';
+      } else {
+        appWin.style.borderRadius = '8px';
+        macControls.classList.add('hidden');
+        winControls.classList.remove('hidden');
+        winControls.classList.add('flex');
+        btnWin.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all bg-white text-slate-900 shadow-sm font-semibold';
+        btnMac.className = 'px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 hover:text-slate-900';
+        shortcut.textContent = 'Ctrl+K';
+        radiusIndicator.textContent = 'R1W = 8px (Windows 11)';
+      }
+    }
+
+    function toggleRedline() {
+      redline = !redline;
+      const body = document.body;
+      const status = document.getElementById('redline-status');
+      const btn = document.getElementById('btn-redline');
+
+      if (redline) {
+        body.classList.add('redline-active');
+        status.textContent = '📐 Dimensional Redline: ON';
+        btn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-sky-500 bg-sky-500 text-white flex items-center gap-1.5 transition-all shadow-sm';
+      } else {
+        body.classList.remove('redline-active');
+        status.textContent = '📐 Dimensional Redline: OFF';
+        btn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100 flex items-center gap-1.5 transition-all shadow-xs';
+      }
+    }
+
+    function toggleSidebar() {
+      sidebarOpen = !sidebarOpen;
+      const sb = document.getElementById('sidebar');
+      if (sidebarOpen) {
+        sb.classList.remove('w-0', 'p-0', 'opacity-0');
+        sb.classList.add('w-60');
+      } else {
+        sb.classList.remove('w-60');
+        sb.classList.add('w-0', 'p-0', 'opacity-0');
+      }
+    }
+
+    // Timer Controls
+    function updateTimerDisplay() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      document.getElementById('timer-display').textContent = 
+        String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
+
+    function toggleTimer() {
+      const btnText = document.getElementById('timer-btn-text');
+      const status = document.getElementById('timer-status');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btnText.textContent = 'Resume Focus';
+        status.textContent = 'PAUSED';
+        status.className = 'text-[10px] mono font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-100';
+      } else {
+        timerRunning = true;
+        btnText.textContent = 'Pause';
+        status.textContent = 'IN PROGRESS';
+        status.className = 'text-[10px] mono font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btnText.textContent = 'Start Focus';
+            status.textContent = 'FINISHED';
+            alert('Focus session complete! Take a well-deserved break.');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 25 * 60;
+      updateTimerDisplay();
+      document.getElementById('timer-btn-text').textContent = 'Start Focus';
+      const status = document.getElementById('timer-status');
+      status.textContent = 'READY';
+      status.className = 'text-[10px] mono font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100';
+    }
+
+    function setTimerPreset(mins, label) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = mins * 60;
+      updateTimerDisplay();
+      document.getElementById('timer-subtext').textContent = label;
+      document.getElementById('timer-btn-text').textContent = 'Start Focus';
+      const status = document.getElementById('timer-status');
+      status.textContent = 'READY';
+      status.className = 'text-[10px] mono font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100';
+    }
+
+    // Task Interactions
+    function updateRemainingCount() {
+      const remaining = document.querySelectorAll('.task-item:not(.is-done)').length;
+      document.getElementById('task-badge').textContent = remaining + ' remaining';
+      document.getElementById('sidebar-today-count').textContent = remaining;
+      document.getElementById('tasks-remaining-badge').textContent = remaining + ' tasks';
+    }
+
+    function toggleTask(el) {
+      const cb = el.querySelector('input[type="checkbox"]');
+      const text = el.querySelector('.task-text');
+      const isDone = el.classList.toggle('is-done');
+      cb.checked = isDone;
+
+      if (isDone) {
+        text.classList.add('line-through', 'text-slate-400');
+        text.classList.remove('text-slate-800');
+      } else {
+        text.classList.remove('line-through', 'text-slate-400');
+        text.classList.add('text-slate-800');
+      }
+      updateRemainingCount();
+    }
+
+    function handleTaskInput(e) {
+      if (e.key === 'Enter') {
+        addTaskFromInput();
+      }
+    }
+
+    function addTaskFromInput() {
+      const input = document.getElementById('new-task-input');
+      const val = input.value.trim();
+      if (!val) return;
+
+      const container = document.getElementById('tasks-container');
+      const item = document.createElement('div');
+      item.className = 'task-item flex items-center justify-between p-2 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-slate-200 transition-colors cursor-pointer';
+      item.setAttribute('onclick', 'toggleTask(this)');
+      item.setAttribute('data-slot', 'TASK ROW');
+      item.setAttribute('data-dim', 'H4=32');
+      item.innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <input type="checkbox" class="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer pointer-events-none">
+          <span class="task-text text-xs font-medium text-slate-800">${escapeHtml(val)}</span>
+        </div>
+        <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">Task</span>
+      `;
+      container.insertBefore(item, container.firstChild);
+      input.value = '';
+      updateRemainingCount();
+    }
+
+    function escapeHtml(text) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+  </script>
+</body>
+</html>

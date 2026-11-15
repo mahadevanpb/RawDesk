@@ -4,160 +4,129 @@
 
 @layer base {
   body {
-    @apply m-0 p-0 antialiased font-sans overflow-x-hidden min-h-screen;
-    background-color: #0b0f17;
-    color: #f1f5f9;
+    @apply m-0 p-0 antialiased overflow-x-hidden min-h-screen;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", sans-serif;
+    letter-spacing: -0.011em;
   }
 }
 
-/* Glassmorphism Primitives */
+/* Apple Pro Glassmorphism & Translucency Primitives */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.035);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.04), 0 0 1px rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
 }
 
-.glass-panel-glow {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.25), 0 0 2px 1px rgba(255, 255, 255, 0.08) inset;
+.dark .glass-panel {
+  background: rgba(28, 28, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.35), 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  transform: translateZ(0);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), 0 0 20px -5px rgba(99, 102, 241, 0.2);
+  background: rgba(255, 255, 255, 0.82);
+  transform: translateY(-2px) translateZ(0);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
 }
 
-.glass-button {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+/* Core Card Styles - Pure Apple macOS / iPadOS Pro */
+.apple-card, .brutal-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.04), 0 0 1px rgba(0, 0, 0, 0.08);
+  border-radius: 22px;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.glass-button:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: translateY(-1px);
+.dark .apple-card, .dark .brutal-card,
+[data-theme="dark"] .brutal-card {
+  background: rgba(28, 28, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.4), 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
-.glass-button-primary {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.8) 0%, rgba(168, 85, 247, 0.8) 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8px 25px -5px rgba(99, 102, 241, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-button-primary:hover {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.95) 0%, rgba(168, 85, 247, 0.95) 100%);
-  box-shadow: 0 12px 30px -5px rgba(99, 102, 241, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transform: translateY(-1px);
-}
-
-
-/* Neo-Brutalist & Skeuomorphic Hybrid Styles */
-.brutal-card {
-  background: #ffffff;
-  border: 3px solid #000000;
-  box-shadow: 6px 6px 0px #000000;
-  border-radius: 4px;
-  transition: all 0.15s ease-out;
-}
-
-.brutal-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0px #000000;
+.apple-card:hover, .brutal-card:hover {
+  box-shadow: 0 14px 40px -6px rgba(0, 0, 0, 0.07), 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
 .brutal-card-dark {
-  background: #1e1e24;
-  border: 3px solid #ffffff;
-  box-shadow: 6px 6px 0px #ffffff;
-  border-radius: 4px;
+  background: rgba(24, 24, 28, 0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  border-radius: 22px;
+  transform: translateZ(0);
 }
 
-/* Tactile Skeuomorphic Pressed & Raised Buttons */
-.skeuo-btn {
-  border: 3px solid #000000;
-  box-shadow: 4px 4px 0px #000000;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  transition: all 0.1s cubic-bezier(0.2, 0, 0, 1);
-  border-radius: 4px;
+/* Apple Buttons - Fluid Silicon Tactility */
+.apple-btn, .skeuo-btn {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+  border-radius: 12px;
+  transform: translateZ(0);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.skeuo-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0px #000000;
+.apple-btn:hover, .skeuo-btn:hover {
+  transform: translateY(-1px) translateZ(0);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
 }
 
-.skeuo-btn:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0px 0px 0px #000000;
+.apple-btn:active, .skeuo-btn:active {
+  transform: scale(0.97) translateZ(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-/* Inset skeuomorphic groove container */
-.skeuo-inset {
-  border: 3px solid #000000;
-  box-shadow: inset 4px 4px 0px rgba(0,0,0,0.15);
-  background: #fdfaf4;
-  border-radius: 4px;
+/* Inset Apple Glass Well */
+.apple-inset, .skeuo-inset {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: rgba(0, 0, 0, 0.025);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-/* Bevelled metallic/plastic physical pill badge */
-.brutal-badge {
-  border: 2px solid #000000;
-  box-shadow: 2px 2px 0px #000000;
-  font-weight: 800;
-  text-transform: uppercase;
+/* Apple Pill Badges */
+.apple-badge, .brutal-badge {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 9999px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-/* High-contrast retro scrollbar */
+/* Ultra-refined macOS Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #e2d9c8;
-  border-left: 2px solid #000;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #ff5252;
-  border: 2px solid #000;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 9999px;
 }
-
-/* Marquee animation for landing page ticker */
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  animation: marquee 30s linear infinite;
-}
-
-/* Utility: 3px solid border */
-.border-3 {
-  border-width: 3px;
-  border-style: solid;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.32);
 }
 
 /* Custom Frameless Window Titlebar Utilities */
@@ -168,4 +137,26 @@
 
 .app-titlebar-nodrag {
   -webkit-app-region: no-drag;
+}
+
+/* Android Homescreen Grid Alignment Pattern & Launcher UX */
+.android-homescreen-grid {
+  background-image: radial-gradient(rgba(0, 113, 227, 0.22) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+}
+
+.dark .android-homescreen-grid {
+  background-image: radial-gradient(rgba(10, 132, 255, 0.26) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+}
+
+/* Android Widget Wiggle & Elevation */
+@keyframes android-subtle-wiggle {
+  0% { transform: rotate(-0.35deg); }
+  50% { transform: rotate(0.35deg); }
+  100% { transform: rotate(-0.35deg); }
+}
+
+.android-wiggle {
+  animation: android-subtle-wiggle 1.2s ease-in-out infinite;
 }

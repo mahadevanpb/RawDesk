@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Sun, Moon, CloudSun, Zap } from 'lucide-react';
+import { Sun, Moon, CloudSun, Sparkles, Clock } from 'lucide-react';
 
-export function Header({ userName = "OPERATOR", nickname = "CYBER_01" }) {
-  const [time, setTime] = useState(new Date());
+export const Header = React.memo(function Header({ userName = "Alex", _nickname = "Personal" }) {
+  const [time, setTime] = useState(() => new Date());
 
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
@@ -10,61 +10,64 @@ export function Header({ userName = "OPERATOR", nickname = "CYBER_01" }) {
   }, []);
 
   const hours = time.getHours();
-  let greeting = "SYSTEM BOOT // MORNING";
+  let greeting = "Good morning";
   let GreetingIcon = Sun;
 
   if (hours >= 12 && hours < 17) {
-    greeting = "MIDDAY PROTOCOL // AFTERNOON";
+    greeting = "Good afternoon";
     GreetingIcon = CloudSun;
   } else if (hours >= 17 && hours < 22) {
-    greeting = "DUSK OPERATIONAL // EVENING";
+    greeting = "Good evening";
     GreetingIcon = CloudSun;
   } else if (hours >= 22 || hours < 5) {
-    greeting = "NIGHT CORE // FOCUS ACTIVE";
+    greeting = "Good night";
     GreetingIcon = Moon;
   }
 
   const formattedTime = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const formattedDate = time.toLocaleDateString(undefined, {
-    weekday: 'short',
+    weekday: 'long',
     month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  }).toUpperCase();
+    day: 'numeric'
+  });
 
-  const displayName = userName && userName.trim() ? userName.trim() : 'OPERATOR';
-  const displayCallsign = nickname && nickname.trim() ? nickname.trim() : 'UNASSIGNED';
+  const displayName = userName && userName.trim() ? userName.trim() : 'Alex';
 
   return (
-    <header className="brutal-card p-6 bg-[#ffe600] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-      <div>
-        <div className="flex items-center gap-2 font-mono font-black text-xs tracking-widest text-black bg-white inline-flex px-2 py-1 border-2 border-black shadow-[2px_2px_0px_#000]">
-          <GreetingIcon size={14} className="text-black stroke-[3]" />
+    <header className="apple-card p-6 md:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden transition-all duration-300">
+      {/* Background Ambient Glow Accent */}
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="relative z-10">
+        <div className="inline-flex items-center gap-2 bg-black/[0.04] dark:bg-white/[0.08] px-3 py-1 rounded-full text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
+          <GreetingIcon size={13} className="text-amber-500 dark:text-amber-400" />
           <span>{greeting}</span>
+          <span className="text-slate-400">•</span>
+          <span className="text-slate-500 dark:text-slate-400">{formattedDate}</span>
         </div>
-        <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tight mt-2 text-black flex items-center gap-3">
-          HELLO, {displayName}!
-          <Zap className="text-black fill-black" size={32} />
+
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
+          Welcome back, {displayName}
+          <Sparkles className="text-amber-400 fill-amber-400" size={24} />
         </h1>
-        <div className="flex items-center gap-2 mt-1">
-          <span className="font-mono text-xs font-black bg-black text-[#ffe600] px-2 py-0.5 border border-black">
-            CALLSIGN: {displayCallsign}
-          </span>
-          <span className="font-mono font-bold text-xs text-black/80 uppercase tracking-wide">
-            [{formattedDate}]
+
+        <div className="flex items-center gap-2 mt-2">
+          <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">
+            Ready for a productive day
           </span>
         </div>
       </div>
 
-      {/* Retro LCD-style Clock Display */}
-      <div className="skeuo-inset bg-[#9ea792] p-4 text-black border-4 border-black min-w-[200px] text-right font-mono">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-black/60 mb-0.5">
-          DIGITAL CHRONO-SYS
+      {/* Clock Display Card */}
+      <div className="relative z-10 apple-inset px-5 py-4 min-w-[200px] text-right bg-white/40 dark:bg-black/20 backdrop-blur-xl border border-black/[0.05] dark:border-white/[0.08] shadow-sm rounded-2xl">
+        <div className="flex items-center justify-end gap-1.5 text-[11px] font-medium tracking-wide text-slate-500 dark:text-slate-400 mb-0.5">
+          <Clock size={12} className="stroke-[2.5]" />
+          <span>TIME</span>
         </div>
-        <div className="text-3xl md:text-4xl font-black tracking-widest font-mono text-[#1a2213] drop-shadow-[1px_1px_0px_rgba(255,255,255,0.4)]">
+        <div className="text-3xl md:text-4xl font-semibold tracking-tight font-mono text-slate-900 dark:text-white tabular-nums">
           {formattedTime}
         </div>
       </div>
     </header>
   );
-}
+});

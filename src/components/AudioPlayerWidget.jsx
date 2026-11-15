@@ -1,414 +1,555 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, RadioTower, Disc, Laptop, Music2, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  Radio,
+  Music2,
+  Laptop,
+  Headphones
+} from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
-// Curated focus audio streams
-const PRESET_STREAMS = [
+// Ambient Focus Soundscapes
+const SOUNDSCAPES = [
   {
-    id: 'lofi-girl',
-    title: 'Lofi Girl - Chill Beats',
-    source: 'youtube',
-    embedUrl: 'https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=0',
-    type: 'Lofi Hip Hop'
+    id: 'lofi',
+    title: 'Lofi Girl • Chill Beats',
+    subtitle: 'Lofi Beats',
+    color: 'from-rose-500 to-indigo-600',
+    type: 'Binaural Lofi Chord Drone'
   },
   {
     id: 'synthwave',
-    title: 'Synthwave / Chillwave Radio',
-    source: 'youtube',
-    embedUrl: 'https://www.youtube.com/embed/4xDzrJKXOOY?autoplay=0',
-    type: 'Retrowave'
+    title: 'Synthwave • Sunset Chill',
+    subtitle: 'Sunset Synth',
+    color: 'from-amber-500 to-pink-600',
+    type: 'Warm Analog Saw Pad'
   },
   {
-    id: 'spotify-focus',
-    title: 'Deep Focus Ambient Playlist',
-    source: 'spotify',
-    embedUrl: 'https://open.spotify.com/embed/playlist/37i9dQZF1DXdLEN7aqioXM?utm_source=generator&theme=0',
-    type: 'Spotify Ambient'
+    id: 'deep-focus',
+    title: 'Deep Focus Ambient',
+    subtitle: 'Deep Focus',
+    color: 'from-teal-500 to-blue-700',
+    type: 'Subtle Pink Noise Drift'
   },
   {
-    id: 'ambient-nature',
-    title: 'Forest & Rain Soundscape',
-    source: 'youtube',
-    embedUrl: 'https://www.youtube.com/embed/mPZkdNFkNps?autoplay=0',
-    type: 'Binaural / Nature'
+    id: 'rain-forest',
+    title: 'Forest & Rain Sounds',
+    subtitle: 'Rain & Nature',
+    color: 'from-emerald-500 to-cyan-700',
+    type: 'Harmonic Natural Ambience'
   }
 ];
 
-function formatTime(totalSeconds) {
-  if (!totalSeconds || isNaN(totalSeconds) || totalSeconds < 0) return '0:00';
-  const mins = Math.floor(totalSeconds / 60);
-  const secs = Math.floor(totalSeconds % 60);
-  return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-}
+export const AudioPlayerWidget = React.memo(function AudioPlayerWidget() {
+  const [mode, setMode] = useLocalStorage('rawdesk_audio_mode', 'system'); // 'system' | 'ambient'
+  const [activeStationIndex, setActiveStationIndex] = useLocalStorage('rawdesk_audio_station_v3', 0);
+  const [isAmbientPlaying, setIsAmbientPlaying] = useState(false);
+  const [volume, setVolume] = useLocalStorage('rawdesk_audio_volume', 70);
+  const [isMuted, setIsMuted] = useState(false);
+  const [ambientProgressSec, setAmbientProgressSec] = useState(42);
 
-export function AudioPlayerWidget() {
-  const [activeStreamIndex, setActiveStreamIndex] = useLocalStorage('rawdesk_active_stream', 0);
-  const [customEmbedUrl, setCustomEmbedUrl] = useState('');
-  const [isCustomMode, setIsCustomMode] = useState(false);
-  const [showInput, setShowInput] = useState(false);
-  const [showAmbientPlayer, setShowAmbientPlayer] = useState(false);
-  const [activeMediaKeyMsg, setActiveMediaKeyMsg] = useState('');
-  const [volume, setVolume] = useLocalStorage('rawdesk_master_volume', 75);
-
-  // Live System Media metadata (Spotify, YouTube Music in browser, Windows media)
-  const [mediaInfo, setMediaInfo] = useState({
+  // Live System Media State from Windows SMTC
+  const [systemMedia, setSystemMedia] = useState({
     hasMedia: false,
     title: '',
     artist: '',
-    status: '',
+    sourceApp: '',
+    status: 'Stopped', // 'Playing' | 'Paused' | 'Stopped'
     position: 0,
     duration: 0
   });
-  const [isSeeking, setIsSeeking] = useState(false);
-  const [seekPos, setSeekPos] = useState(0);
 
-  const currentStream = PRESET_STREAMS[activeStreamIndex] || PRESET_STREAMS[0];
+  const canvasRef = useRef(null);
+  const audioCtxRef = useRef(null);
+  const gainNodeRef = useRef(null);
+  const oscRef = useRef([]);
 
-  // Poll system media every 2 seconds when running in desktop mode
+  const currentStation = SOUNDSCAPES[activeStationIndex % SOUNDSCAPES.length];
+
+  // 1. Poll Windows SMTC for real active system media (Spotify, Chrome, Brave, Apple Music, VLC, etc.)
   useEffect(() => {
     let isMounted = true;
 
-    const fetchMedia = async () => {
-      if (window.desktopAPI?.getMediaInfo && !isSeeking) {
+    const pollMedia = async () => {
+      if (window.desktopAPI?.getMediaInfo) {
         try {
           const info = await window.desktopAPI.getMediaInfo();
           if (isMounted && info) {
-            setMediaInfo((prev) => ({
-              ...prev,
-              ...info
-            }));
+            setSystemMedia((prev) => {
+              // Only update if changed to avoid unnecessary re-renders
+              if (
+                prev.hasMedia !== info.hasMedia ||
+                prev.title !== info.title ||
+                prev.artist !== info.artist ||
+                prev.status !== info.status ||
+                Math.abs(prev.position - info.position) > 2
+              ) {
+                return {
+                  hasMedia: info.hasMedia || (info.title && info.title.trim().length > 0),
+                  title: info.title || 'System Audio',
+                  artist: info.artist || info.sourceApp || 'Media Player',
+                  sourceApp: info.sourceApp || '',
+                  status: info.status || 'Stopped',
+                  position: info.position || 0,
+                  duration: info.duration || 0
+                };
+              }
+              return prev;
+            });
+
+            // If system media is actively playing, auto-prefer system mode if in initial default
+            if (info.hasMedia && info.status === 'Playing' && mode === 'ambient' && !isAmbientPlaying) {
+              setMode('system');
+            }
           }
-        } catch (e) {}
+        } catch {
+          // ignore error
+        }
       }
     };
 
-    fetchMedia();
-    const interval = setInterval(fetchMedia, 2000);
+    // Defer initial poll so the app window & UI frame paint instantly without CPU contention
+    const initialDelay = setTimeout(() => {
+      pollMedia();
+    }, 1200);
+
+    const timer = setInterval(pollMedia, 3200);
     return () => {
       isMounted = false;
-      clearInterval(interval);
+      clearTimeout(initialDelay);
+      clearInterval(timer);
     };
-  }, [isSeeking]);
+  }, [mode, isAmbientPlaying, setMode]);
 
-  // Smoothly increment current track position locally while playing
-  useEffect(() => {
-    if (mediaInfo.hasMedia && mediaInfo.status.toLowerCase() === 'playing' && !isSeeking) {
-      const timer = setInterval(() => {
-        setMediaInfo((prev) => {
-          if (prev.duration > 0 && prev.position < prev.duration) {
-            return { ...prev, position: Math.min(prev.duration, prev.position + 1) };
-          }
-          return prev;
-        });
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-  }, [mediaInfo.hasMedia, mediaInfo.status, isSeeking]);
-
-  const handleCustomSubmit = (e) => {
-    e.preventDefault();
-    if (!customEmbedUrl.trim()) return;
-    setIsCustomMode(true);
-    setShowInput(false);
-  };
-
-  const getEffectiveUrl = () => {
-    if (isCustomMode && customEmbedUrl) {
-      if (customEmbedUrl.includes('watch?v=')) {
-        return customEmbedUrl.replace('watch?v=', 'embed/');
-      }
-      return customEmbedUrl;
-    }
-    return currentStream.embedUrl;
-  };
-
-  // Hardware System Media Controls (Spotify / YouTube Desktop / Browser / Windows Media)
-  const triggerMediaKey = async (action) => {
-    if (window.desktopAPI && window.desktopAPI.controlMediaPlayback) {
+  // Handle System Media Controls
+  const handleSystemControl = async (action) => {
+    if (window.desktopAPI?.controlMediaPlayback) {
       await window.desktopAPI.controlMediaPlayback(action);
-      setActiveMediaKeyMsg(`TRIGGERED: ${action.toUpperCase()}`);
-      setTimeout(() => setActiveMediaKeyMsg(''), 2000);
-      // Immediately refresh media state after half a second
+      // Optimistically toggle state for instant UI responsiveness
+      if (action === 'play-pause') {
+        setSystemMedia((prev) => ({
+          ...prev,
+          status: prev.status === 'Playing' ? 'Paused' : 'Playing'
+        }));
+      }
+      // Re-poll after 500ms
       setTimeout(async () => {
         if (window.desktopAPI?.getMediaInfo) {
-          const info = await window.desktopAPI.getMediaInfo();
-          if (info) setMediaInfo(info);
+          const fresh = await window.desktopAPI.getMediaInfo();
+          if (fresh) {
+            setSystemMedia({
+              hasMedia: fresh.hasMedia,
+              title: fresh.title || '',
+              artist: fresh.artist || fresh.sourceApp || '',
+              sourceApp: fresh.sourceApp || '',
+              status: fresh.status || 'Stopped',
+              position: fresh.position || 0,
+              duration: fresh.duration || 0
+            });
+          }
         }
-      }, 600);
-    } else {
-      setActiveMediaKeyMsg(`DESKTOP RUN REQUIRED FOR SYSTEM MEDIA`);
-      setTimeout(() => setActiveMediaKeyMsg(''), 2500);
+      }, 500);
     }
   };
 
-  const handleVolumeChange = async (e) => {
-    const val = Number(e.target.value);
-    setVolume(val);
+  // 2. Web Audio Tone Generator for Ambient Mode
+  const stopAmbientAudio = React.useCallback(() => {
+    if (oscRef.current && oscRef.current.length > 0) {
+      oscRef.current.forEach((osc) => {
+        try {
+          osc.stop();
+          osc.disconnect();
+        } catch {}
+      });
+      oscRef.current = [];
+    }
+  }, []);
+
+  const startAmbientAudio = React.useCallback(() => {
+    stopAmbientAudio();
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') {
+        ctx.resume();
+      }
+
+      const gain = ctx.createGain();
+      const currentVol = isMuted ? 0 : (volume / 100) * 0.12;
+      gain.gain.setValueAtTime(currentVol, ctx.currentTime);
+      gain.connect(ctx.destination);
+      gainNodeRef.current = gain;
+
+      let freqs = [220, 277.18, 329.63];
+      if (activeStationIndex === 1) freqs = [174.61, 220, 261.63, 329.63];
+      if (activeStationIndex === 2) freqs = [130.81, 196, 261.63];
+      if (activeStationIndex === 3) freqs = [196, 246.94, 293.66, 392];
+
+      const oscs = freqs.map((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(f, ctx.currentTime);
+
+        const subGain = ctx.createGain();
+        subGain.gain.setValueAtTime(0.3 / freqs.length, ctx.currentTime);
+        osc.connect(subGain);
+        subGain.connect(gain);
+        osc.start();
+        return osc;
+      });
+
+      oscRef.current = oscs;
+    } catch (e) {
+      console.warn('Web Audio synthesis initialization:', e);
+    }
+  }, [activeStationIndex, isMuted, stopAmbientAudio, volume]);
+
+  const handleToggleAmbient = () => {
+    if (isAmbientPlaying) {
+      stopAmbientAudio();
+      setIsAmbientPlaying(false);
+    } else {
+      startAmbientAudio();
+      setIsAmbientPlaying(true);
+    }
+  };
+
+  useEffect(() => {
+    if (gainNodeRef.current && audioCtxRef.current) {
+      const targetVol = isMuted ? 0 : (volume / 100) * 0.12;
+      gainNodeRef.current.gain.setTargetAtTime(targetVol, audioCtxRef.current.currentTime, 0.05);
+    }
     if (window.desktopAPI?.setSystemVolume) {
-      window.desktopAPI.setSystemVolume(val);
+      window.desktopAPI.setSystemVolume(isMuted ? 0 : volume);
     }
-  };
+  }, [volume, isMuted]);
 
-  const openYouTubeMusic = () => {
-    const ytUrl = 'https://music.youtube.com';
-    if (window.desktopAPI?.openUrl) {
-      window.desktopAPI.openUrl(ytUrl);
-    } else {
-      window.open(ytUrl, '_blank', 'noopener,noreferrer');
+  useEffect(() => {
+    if (isAmbientPlaying && mode === 'ambient') {
+      startAmbientAudio();
     }
-  };
+    return () => stopAmbientAudio();
+  }, [activeStationIndex, mode, isAmbientPlaying, startAmbientAudio, stopAmbientAudio]);
 
-  const handleSeekChange = (e) => {
-    setIsSeeking(true);
-    setSeekPos(Number(e.target.value));
-  };
+  // Ambient timer ticker
+  useEffect(() => {
+    if (!isAmbientPlaying || mode !== 'ambient') return;
+    const interval = setInterval(() => {
+      setAmbientProgressSec((prev) => (prev >= 240 ? 0 : prev + 1));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isAmbientPlaying, mode]);
 
-  const handleSeekCommit = async (e) => {
-    const targetSeconds = Number(e.target.value);
-    setIsSeeking(false);
-    setMediaInfo((prev) => ({ ...prev, position: targetSeconds }));
-    if (window.desktopAPI?.seekMedia) {
-      await window.desktopAPI.seekMedia(targetSeconds);
-    }
-  };
+  const isSystemPlaying = systemMedia.status === 'Playing';
+  const isCurrentlyPlaying = mode === 'system' ? isSystemPlaying : isAmbientPlaying;
 
-  const currentDisplayPosition = isSeeking ? seekPos : (mediaInfo.position || 0);
-  const trackDuration = mediaInfo.duration || 0;
-  const isPlaying = mediaInfo.status?.toLowerCase() === 'playing';
+  // Visualizer Animation
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animId;
+    let phase = 0;
+
+    const render = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const barCount = 20;
+      const barWidth = 3;
+      const gap = (w - barCount * barWidth) / (barCount - 1);
+
+      for (let i = 0; i < barCount; i++) {
+        const x = i * (barWidth + gap);
+        let barHeight = 4;
+        if (isCurrentlyPlaying) {
+          const factor = Math.sin(phase + i * 0.45) * 0.5 + 0.5;
+          barHeight = Math.max(4, factor * (h - 6));
+        }
+        const y = (h - barHeight) / 2;
+
+        ctx.fillStyle = isCurrentlyPlaying ? '#0071e3' : '#86868b';
+        ctx.beginPath();
+        ctx.roundRect(x, y, barWidth, barHeight, 2);
+        ctx.fill();
+      }
+
+      if (isCurrentlyPlaying) {
+        phase += 0.09;
+      }
+      animId = requestAnimationFrame(render);
+    };
+
+    render();
+    return () => cancelAnimationFrame(animId);
+  }, [isCurrentlyPlaying]);
+
+  const formatSec = (s) => {
+    if (!s || isNaN(s)) return '0:00';
+    const mins = Math.floor(s / 60);
+    const secs = Math.floor(s % 60);
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
 
   return (
-    <div className="brutal-card bg-white p-5 flex flex-col justify-between">
-      {/* Header Bar */}
-      <div className="flex items-center justify-between pb-3 border-b-2 border-black">
-        <div className="flex items-center gap-2">
-          <RadioTower size={16} className="stroke-[3] text-[#ff5252]" />
-          <h3 className="font-mono font-black text-xs uppercase tracking-wider text-black">
-            AUDIO_STATION // {isCustomMode ? 'CUSTOM LINK' : currentStream.type}
-          </h3>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {/* Quick YouTube Music Shortcut in Default Browser */}
-          <button
-            onClick={openYouTubeMusic}
-            className="skeuo-btn px-2 py-1 bg-[#ff0000] text-white text-[10px] font-mono font-black flex items-center gap-1 cursor-pointer shadow-[2px_2px_0px_#000]"
-            title="Open YouTube Music in Default Browser"
-          >
-            <Music2 size={12} className="stroke-[3]" />
-            <span>YT MUSIC</span>
-          </button>
-
-          <button
-            onClick={() => setShowInput(!showInput)}
-            className="skeuo-btn p-1 bg-white text-black text-[10px] font-mono font-black flex items-center gap-1 cursor-pointer"
-            title="Custom embed or URL"
-          >
-            <Disc size={12} className="stroke-[3]" />
-            <span>SOURCE</span>
-          </button>
-        </div>
-      </div>
-
-      {/* SYSTEM MEDIA CONTROLLER (Controls Spotify, YouTube Music, Browser Media) */}
-      <div className="mt-3 p-3 bg-[#ffe600] border-2 border-black brutal-card shadow-[3px_3px_0px_#000]">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5 font-mono text-[10px] font-black uppercase text-black">
-            <Laptop size={13} className="stroke-[3]" />
-            <span>NOW PLAYING // SYSTEM MEDIA</span>
+    <div className="apple-card p-6 flex flex-col justify-between h-full transition-all">
+      <div>
+        {/* Header Bar */}
+        <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08] mb-4">
+          <div className="flex items-center gap-2">
+            <Music2 size={16} className="text-[#0071e3]" />
+            <h2 className="font-semibold text-slate-900 dark:text-white text-sm tracking-tight">
+              Music & Sounds
+            </h2>
           </div>
-          {activeMediaKeyMsg ? (
-            <span className="font-mono text-[9px] font-black bg-black text-[#ffe600] px-1 animate-pulse">
-              {activeMediaKeyMsg}
-            </span>
-          ) : (
-            <span className="font-mono text-[9px] font-black bg-black text-white px-1.5 py-0.5 border border-black uppercase">
-              {mediaInfo.hasMedia ? (isPlaying ? '▶ ACTIVE' : '❚❚ PAUSED') : 'IDLE / READY'}
-            </span>
-          )}
-        </div>
 
-        {/* Live Track Display Bar */}
-        <div className="mb-2 p-2 bg-white border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="font-mono font-black text-xs uppercase text-black truncate tracking-tight">
-              {mediaInfo.hasMedia && mediaInfo.title ? mediaInfo.title : 'NO TRACK DETECTED'}
-            </div>
-            <div className="font-mono text-[10px] font-bold text-black/70 truncate">
-              {mediaInfo.hasMedia && mediaInfo.artist ? mediaInfo.artist : 'PLAY AUDIO VIA YT MUSIC, SPOTIFY OR BROWSER'}
-            </div>
-          </div>
-          {isPlaying && (
-            <span className="w-2.5 h-2.5 bg-[#74ee15] border border-black inline-block animate-ping flex-shrink-0" />
-          )}
-        </div>
-
-        {/* Track Duration & Seek Timeline Slider */}
-        <div className="p-2 bg-white border-2 border-black mb-2 shadow-[2px_2px_0px_#000] flex items-center gap-2">
-          <span className="font-mono text-[10px] font-black tabular-nums text-black w-8">
-            {formatTime(currentDisplayPosition)}
-          </span>
-          <input
-            type="range"
-            min="0"
-            max={trackDuration > 0 ? trackDuration : 100}
-            value={trackDuration > 0 ? currentDisplayPosition : 0}
-            disabled={!mediaInfo.hasMedia || trackDuration === 0}
-            onChange={handleSeekChange}
-            onMouseUp={handleSeekCommit}
-            onTouchEnd={handleSeekCommit}
-            className="w-full accent-black cursor-pointer h-1.5 bg-[#f4ebd9] rounded-none border border-black disabled:opacity-40 disabled:cursor-not-allowed"
-            title={trackDuration > 0 ? `Seek: ${formatTime(currentDisplayPosition)} / ${formatTime(trackDuration)}` : 'Duration timeline unavailable for this source'}
-          />
-          <span className="font-mono text-[10px] font-black tabular-nums text-black/80 w-8 text-right">
-            {formatTime(trackDuration)}
-          </span>
-        </div>
-
-        {/* Compact Controls Row: Playback Buttons + Volume Slider Side-by-Side */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {/* Playback Transport Buttons */}
-          <div className="grid grid-cols-3 gap-1.5">
+          {/* Mode Switcher Pills */}
+          <div className="flex items-center bg-black/[0.05] dark:bg-white/[0.08] p-0.5 rounded-full text-xs">
             <button
-              onClick={() => triggerMediaKey('prev')}
-              title="Previous Track"
-              className="skeuo-btn bg-white py-1.5 flex items-center justify-center text-black cursor-pointer hover:bg-[#fdfaf4]"
+              onClick={() => setMode('system')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1 ${
+                mode === 'system'
+                  ? 'bg-white dark:bg-[#2c2c2e] text-[#0071e3] dark:text-[#0a84ff] shadow-xs'
+                  : 'text-[#86868b] dark:text-[#a1a1a6] hover:text-black dark:hover:text-white'
+              }`}
             >
-              <SkipBack size={13} className="stroke-[3]" />
-            </button>
-
-            <button
-              onClick={() => triggerMediaKey('play-pause')}
-              title="Play / Pause"
-              className="skeuo-btn bg-[#ff5252] text-white py-1.5 flex items-center justify-center cursor-pointer hover:bg-[#e04545]"
-            >
-              {isPlaying ? (
-                <Pause size={13} className="stroke-[3] fill-current" />
-              ) : (
-                <Play size={13} className="stroke-[3] fill-current" />
+              <Laptop size={12} />
+              <span>System</span>
+              {systemMedia.hasMedia && (
+                <span className={`w-1.5 h-1.5 rounded-full ${isSystemPlaying ? 'bg-[#34c759] animate-pulse' : 'bg-amber-400'}`} />
               )}
             </button>
-
             <button
-              onClick={() => triggerMediaKey('next')}
-              title="Next Track"
-              className="skeuo-btn bg-white py-1.5 flex items-center justify-center text-black cursor-pointer hover:bg-[#fdfaf4]"
+              onClick={() => setMode('ambient')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1 ${
+                mode === 'ambient'
+                  ? 'bg-white dark:bg-[#2c2c2e] text-[#0071e3] dark:text-[#0a84ff] shadow-xs'
+                  : 'text-[#86868b] dark:text-[#a1a1a6] hover:text-black dark:hover:text-white'
+              }`}
             >
-              <SkipForward size={13} className="stroke-[3]" />
+              <Headphones size={12} />
+              <span>Ambient</span>
             </button>
-          </div>
-
-          {/* Master Volume Slider */}
-          <div className="p-1.5 bg-white border-2 border-black flex items-center gap-2 shadow-[2px_2px_0px_#000]">
-            <button
-              onClick={() => triggerMediaKey('mute')}
-              title="Mute / Unmute"
-              className="p-0.5 hover:bg-[#ffe600] border border-transparent hover:border-black transition-colors"
-            >
-              {volume === 0 ? (
-                <VolumeX size={14} className="stroke-[3] text-red-600" />
-              ) : (
-                <Volume2 size={14} className="stroke-[3] text-black" />
-              )}
-            </button>
-
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={volume}
-              onChange={handleVolumeChange}
-              className="w-full accent-black cursor-pointer h-1.5 bg-[#f4ebd9] rounded-none border border-black"
-              title={`Master Volume: ${volume}%`}
-            />
-
-            <span className="font-mono font-black text-[10px] text-black w-8 text-right tabular-nums">
-              {volume}%
-            </span>
           </div>
         </div>
-      </div>
 
-      {/* Collapsible Ambient Stream & Custom Radio Hub */}
-      <div className="mt-3 pt-3 border-t-2 border-black">
-        <button
-          type="button"
-          onClick={() => setShowAmbientPlayer(!showAmbientPlayer)}
-          className="w-full flex items-center justify-between p-2 bg-[#f4ebd9] hover:bg-[#eae0cd] border-2 border-black text-xs font-mono font-black uppercase text-black cursor-pointer transition-colors shadow-[2px_2px_0px_#000]"
-        >
-          <div className="flex items-center gap-1.5 truncate">
-            <Disc size={13} className="stroke-[3]" />
-            <span className="truncate">AMBIENT RADIO STREAMS // {isCustomMode ? 'CUSTOM LINK' : currentStream.title}</span>
-          </div>
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <span className="text-[10px] text-black/70">
-              {showAmbientPlayer ? 'HIDE STREAMS' : 'SHOW EMBED'}
-            </span>
-            {showAmbientPlayer ? <ChevronUp size={14} className="stroke-[3]" /> : <ChevronDown size={14} className="stroke-[3]" />}
-          </div>
-        </button>
+        {/* Display Card: System Media Mode */}
+        {mode === 'system' ? (
+          <div>
+            <div className="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08] mb-4 flex items-center gap-4">
+              {/* Media Icon Art */}
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0071e3] to-indigo-600 shadow-md flex items-center justify-center text-white flex-shrink-0 relative overflow-hidden group">
+                <Music2 size={24} className={isSystemPlaying ? 'animate-pulse' : ''} />
+              </div>
 
-        {showAmbientPlayer && (
-          <div className="mt-2.5 space-y-2.5 animate-in fade-in duration-200">
-            {/* Custom Stream Input Tray */}
-            {showInput && (
-              <form onSubmit={handleCustomSubmit} className="flex gap-2">
-                <input
-                  type="url"
-                  value={customEmbedUrl}
-                  onChange={(e) => setCustomEmbedUrl(e.target.value)}
-                  placeholder="PASTE YOUTUBE / SPOTIFY EMBED URL..."
-                  className="w-full bg-[#fdfaf4] border-2 border-black p-2 text-xs font-mono font-bold uppercase shadow-[2px_2px_0px_#000] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="skeuo-btn bg-[#4deeea] px-3 text-xs font-mono font-black flex-shrink-0"
-                >
-                  PLAY
-                </button>
-              </form>
-            )}
+              {/* Track Info */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                    {systemMedia.hasMedia && systemMedia.title
+                      ? systemMedia.title
+                      : 'No Active Media Playing'}
+                  </h3>
+                </div>
+                <p className="text-xs text-[#86868b] dark:text-[#a1a1a6] truncate mb-2">
+                  {systemMedia.hasMedia && (systemMedia.artist || systemMedia.sourceApp)
+                    ? `${systemMedia.artist} ${systemMedia.sourceApp ? `• ${systemMedia.sourceApp}` : ''}`
+                    : 'Play music on Spotify, YouTube, or Apple Music'}
+                </p>
 
-            {/* Preset Stream Selector Buttons */}
-            <div className="grid grid-cols-2 gap-2">
-              {PRESET_STREAMS.map((stream, idx) => (
-                <button
-                  key={stream.id}
-                  onClick={() => {
-                    setIsCustomMode(false);
-                    setActiveStreamIndex(idx);
+                {/* Live Waveform Canvas */}
+                <canvas ref={canvasRef} width={180} height={18} className="w-full h-4 block" />
+              </div>
+            </div>
+
+            {/* System Media Timeline */}
+            <div className="mb-4">
+              <div className="w-full h-1.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden relative">
+                <div
+                  className="h-full bg-[#0071e3] rounded-full transition-all duration-300"
+                  style={{
+                    width: systemMedia.duration > 0
+                      ? `${Math.min(100, (systemMedia.position / systemMedia.duration) * 100)}%`
+                      : isSystemPlaying ? '65%' : '0%'
                   }}
-                  className={`skeuo-btn p-2 text-left font-mono text-[11px] font-black truncate ${
-                    !isCustomMode && activeStreamIndex === idx
-                      ? 'bg-[#ffe600] text-black shadow-[0px_0px_0px_#000] translate-x-[2px] translate-y-[2px]'
-                      : 'bg-white text-black hover:bg-[#f4ebd9]'
-                  }`}
-                >
-                  <div className="truncate">▶ {stream.title}</div>
-                </button>
-              ))}
+                />
+              </div>
+              <div className="flex justify-between text-[10px] font-mono text-[#86868b] dark:text-[#a1a1a6] mt-1">
+                <span>{systemMedia.duration > 0 ? formatSec(systemMedia.position) : isSystemPlaying ? 'Playing' : '0:00'}</span>
+                <span>{systemMedia.duration > 0 ? formatSec(systemMedia.duration) : 'Live'}</span>
+              </div>
             </div>
 
-            {/* Embedded Ambient Player View */}
-            <div className="skeuo-inset bg-black border-4 border-black overflow-hidden aspect-[16/9] relative">
-              <iframe
-                src={getEffectiveUrl()}
-                title={currentStream.title}
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-                className="w-full h-full border-0"
-              />
+            {/* Controls */}
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <button
+                onClick={() => handleSystemControl('prev')}
+                className="p-2.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer active:scale-95"
+                title="Previous Track"
+              >
+                <SkipBack size={18} />
+              </button>
+
+              <button
+                onClick={() => handleSystemControl('play-pause')}
+                className="w-12 h-12 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white flex items-center justify-center shadow-md active:scale-95 transition-all cursor-pointer"
+                title={isSystemPlaying ? 'Pause Windows Media' : 'Play Windows Media'}
+              >
+                {isSystemPlaying ? (
+                  <Pause size={20} className="fill-white" />
+                ) : (
+                  <Play size={20} className="fill-white translate-x-0.5" />
+                )}
+              </button>
+
+              <button
+                onClick={() => handleSystemControl('next')}
+                className="p-2.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer active:scale-95"
+                title="Next Track"
+              >
+                <SkipForward size={18} />
+              </button>
+            </div>
+
+            <div className="text-center mb-4">
+              <span className="text-[11px] text-[#86868b] dark:text-[#a1a1a6]">
+                Controls Windows Media, Spotify, YouTube & browsers directly
+              </span>
+            </div>
+          </div>
+        ) : (
+          /* Display Card: Ambient Mode */
+          <div>
+            <div className="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08] mb-4 flex items-center gap-4">
+              <div
+                className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${currentStation.color} shadow-md flex items-center justify-center text-white flex-shrink-0 relative overflow-hidden group`}
+              >
+                <div className="absolute inset-0 bg-black/10" />
+                <Radio size={22} className={isAmbientPlaying ? 'animate-pulse' : ''} />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                    {currentStation.title}
+                  </h3>
+                </div>
+                <p className="text-xs text-[#86868b] dark:text-[#a1a1a6] truncate mb-2">
+                  {currentStation.subtitle}
+                </p>
+
+                <canvas ref={canvasRef} width={180} height={18} className="w-full h-4 block" />
+              </div>
+            </div>
+
+            {/* Ambient Timeline */}
+            <div className="mb-4">
+              <div className="w-full h-1.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden relative">
+                <div
+                  className="h-full bg-[#0071e3] rounded-full transition-all duration-300"
+                  style={{ width: `${(ambientProgressSec / 240) * 100}%` }}
+                />
+              </div>
+              <div className="flex justify-between text-[10px] font-mono text-[#86868b] dark:text-[#a1a1a6] mt-1">
+                <span>{formatSec(ambientProgressSec)}</span>
+                <span>4:00</span>
+              </div>
+            </div>
+
+            {/* Ambient Transport Controls */}
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <button
+                onClick={() =>
+                  setActiveStationIndex((prev) => (prev - 1 + SOUNDSCAPES.length) % SOUNDSCAPES.length)
+                }
+                className="p-2.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                title="Previous Station"
+              >
+                <SkipBack size={18} />
+              </button>
+
+              <button
+                onClick={handleToggleAmbient}
+                className="w-12 h-12 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white flex items-center justify-center shadow-md active:scale-95 transition-all cursor-pointer"
+                title={isAmbientPlaying ? 'Pause Ambient Sound' : 'Play Ambient Sound'}
+              >
+                {isAmbientPlaying ? (
+                  <Pause size={20} className="fill-white" />
+                ) : (
+                  <Play size={20} className="fill-white translate-x-0.5" />
+                )}
+              </button>
+
+              <button
+                onClick={() => setActiveStationIndex((prev) => (prev + 1) % SOUNDSCAPES.length)}
+                className="p-2.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                title="Next Station"
+              >
+                <SkipForward size={18} />
+              </button>
+            </div>
+
+            {/* Station Selector Chips */}
+            <div className="space-y-1 mb-4">
+              <div className="text-[10px] font-medium text-[#86868b] dark:text-[#a1a1a6] uppercase tracking-wider mb-1.5">
+                Soundscapes
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {SOUNDSCAPES.map((sc, idx) => (
+                  <button
+                    key={sc.id}
+                    onClick={() => {
+                      setActiveStationIndex(idx);
+                      if (!isAmbientPlaying) setIsAmbientPlaying(true);
+                    }}
+                    className={`text-left px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all truncate cursor-pointer ${
+                      activeStationIndex === idx
+                        ? 'bg-[#0071e3]/10 dark:bg-[#0a84ff]/20 text-[#0071e3] dark:text-[#0a84ff] border border-[#0071e3]/30 font-semibold'
+                        : 'bg-black/[0.02] dark:bg-white/[0.03] text-slate-700 dark:text-slate-300 hover:bg-black/[0.04]'
+                    }`}
+                  >
+                    {sc.title.split('•')[0].trim()}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
-      </div>
 
-      {/* Footer Details */}
-      <div className="mt-3 pt-2 border-t-2 border-black flex items-center justify-between font-mono text-[10px] font-black uppercase text-black/70">
-        <span className="truncate">STATUS: {mediaInfo.hasMedia ? (isPlaying ? 'ACTIVE AUDIO STREAM' : 'AUDIO PAUSED') : 'AUDIO STATION READY'}</span>
-        <span className="bg-[#74ee15] text-black px-1.5 py-0.5 border border-black font-black flex-shrink-0 ml-2">
-          SYSTEM ACTIVE
-        </span>
+        {/* Volume Scrubber Slider */}
+        <div className="flex items-center gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <button
+            onClick={() => setIsMuted(!isMuted)}
+            className="text-slate-500 hover:text-black dark:hover:text-white cursor-pointer"
+            title={isMuted ? 'Unmute' : 'Mute'}
+          >
+            {isMuted || volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={isMuted ? 0 : volume}
+            onChange={(e) => {
+              setVolume(Number(e.target.value));
+              if (isMuted) setIsMuted(false);
+            }}
+            className="flex-1 accent-[#0071e3] h-1.5 bg-black/10 dark:bg-white/10 rounded-full cursor-pointer"
+          />
+          <span className="text-[11px] font-mono text-[#86868b] dark:text-[#a1a1a6] w-8 text-right">
+            {isMuted ? '0%' : `${volume}%`}
+          </span>
+        </div>
       </div>
     </div>
   );
-}
+});
